@@ -5,6 +5,8 @@ import { WEAPONS } from "../combat/WeaponDefs";
 export class BotController {
   update(dt: number, bot: Actor, allActors: Actor[], ctx: ActorContext): void {
     if (!bot.alive) return;
+    // track alive time for initial fire delay
+    bot.botAliveTime += dt;
     // target selection
     const enemies = allActors.filter((a) => a.alive && a.team !== bot.team);
     const allies = allActors.filter((a) => a.alive && a.team === bot.team);
@@ -111,12 +113,12 @@ export class BotController {
     const horiz = Math.hypot(dx, dz) || 1;
     bot.aimPitch = Math.atan2(vdy, horiz);
 
-    // aim error (reaction)
+    // aim error (reaction) - slower aim, larger error
     bot.botReaction -= dt;
     if (bot.botReaction <= 0) {
-      bot.botAimError.x = (Math.random() - 0.5) * 0.06;
-      bot.botAimError.y = (Math.random() - 0.5) * 0.04;
-      bot.botReaction = 0.4 + Math.random() * 0.4;
+      bot.botAimError.x = (Math.random() - 0.5) * 0.15;
+      bot.botAimError.y = (Math.random() - 0.5) * 0.1;
+      bot.botReaction = 0.8 + Math.random() * 0.4;
     }
     bot.aimYaw += bot.botAimError.x;
     bot.aimPitch += bot.botAimError.y;
@@ -129,9 +131,13 @@ export class BotController {
 
     // firing
     bot.wantFire = false;
-    if (hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
+    const botAliveTime = bot.botAliveTime;
+    if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
-        bot.wantFire = true;
+        // only fire ~30% of the time for reduced accuracy
+        if (Math.random() < 0.3) {
+          bot.wantFire = true;
+        }
       }
     }
     // dash when melee close

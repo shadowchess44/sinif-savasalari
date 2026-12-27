@@ -32,7 +32,7 @@ export class HUD {
       <div class="damage-vignette" id="vignette"></div>
       <div class="hud-bottom" id="slots"></div>
       <div class="hud-right">
-        <div class="bomb-count" id="bombCount">💣 x2</div>
+        <div class="bomb-count" id="bombCount"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="14" r="7" fill="#7c4dff"/><path d="M12 7 Q14 4 17 5" stroke="#f6d34a" stroke-width="2" fill="none"/><circle cx="18" cy="5" r="1.5" fill="#ff9800"/></svg> x2</div>
         <div class="hint" id="hint">WASD · Fare · Q/E · C</div>
       </div>
       <div class="toast" id="toast"></div>
@@ -58,6 +58,7 @@ export class HUD {
       slots.appendChild(s);
       this.slots.push(s);
     }
+    // bomb slot
     const bs = document.createElement("div");
     bs.className = "slot";
     bs.innerHTML = `<span class="num">Q</span><div class="icon" data-icon="bomb"></div><span>Bomba</span>`;
@@ -104,6 +105,7 @@ export class HUD {
       if (id) { icon.style.background = "transparent"; icon.innerHTML = icons[id] || "?"; label.textContent = names[id] || id; }
       else { icon.style.background = "#333"; icon.innerHTML = "-"; label.textContent = "-"; }
     }
+    // bomb slot icon
     const bombSlot = this.slots[2];
     if (bombSlot) {
       const bi = bombSlot.querySelector(".icon") as HTMLDivElement;

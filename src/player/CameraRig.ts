@@ -66,15 +66,17 @@ export class CameraRig {
   }
 
   update(playerPos: { x: number; y: number; z: number }, dt: number): void {
-    const forward = new Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
+    const tpsPitch = -0.08;
+    const effectivePitch = this.mode === "tps" ? tpsPitch : this.pitch;
+    const forward = new Vector3(Math.sin(this.yaw) * Math.cos(effectivePitch), Math.sin(effectivePitch), Math.cos(this.yaw) * Math.cos(effectivePitch));
     const right = new Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 2.2 : 2.6;
+      const baseDist = this.zoom ? 2.4 : 3.0;
       const minDist = 1.6;
       const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
-      let shoulder = 0.55;
+      let shoulder = 0.45;
       let pivotY = pivot.y;
       const buildCam = (dist: number, sh: number, py: number) => {
         const p = new Vector3(pivot.x, py, pivot.z);
@@ -138,9 +140,9 @@ export class CameraRig {
             p = r3.p; cp = r3.cp;
           } else {
             pivotY = pivot.y + 0.6;
-            const r4 = buildCam(2.6, 0.55, pivotY);
+            const r4 = buildCam(3.0, 0.45, pivotY);
             p = r4.p; cp = r4.cp;
-            dist = 2.6;
+            dist = 3.0;
           }
         } else {
           const r5 = buildCam(dist, shoulder, pivotY);

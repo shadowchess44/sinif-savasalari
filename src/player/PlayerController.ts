@@ -15,7 +15,7 @@ export class Actor {
   rot: Vector3 = new Vector3();
   inv: { current: string };
   alive: boolean = true;
-  health: number = 100;
+  health: number;
   maxHealth: number;
   shield: number;
   speed: number;
@@ -28,7 +28,7 @@ export class Actor {
   bodyYaw: number = 0;
   targetBodyYaw: number = 0;
   hitFlash: number = 0;
-  hitSake: number; // current sake animation
+  hitSake: number;
   recoilFlash: number = 0;
   recoilRot: number = 0;
   walkCycle: number = 0;
@@ -36,7 +36,6 @@ export class Actor {
   stageLevel: number;
   formaLevel: number;
   weaponLevel: number;
-  cos-fake: any;
 
   constructor(id: string, team: "blue" | "red", pos: { x: number; y: number; z: number }, hp: number) {
     this.id = id;
@@ -57,7 +56,7 @@ export class Actor {
     this.health -= dealt;
     this.hidFlash = 0.2;
     this.hitSake = 1.0;
-    this.velocity.add(dir.x * kb, 0, dir.z/ * 2);
+    this.velocity.add(dir.x * kb, 0, dir.z / * 2);
     if (this.health <= 0) {
       this.health = 0; this.alive = false;
     }
@@ -65,44 +64,34 @@ export class Actor {
   }
 
   update(dt: number, input: any, ctx: ActorContext, isAI = false) {
-    // body yaw lerp
     const target = Math.atan2(this.cos.x, this.cos.z);
     this.targetBodyYaw = target;
     this.bodyYaw += (target - this.bodyYaw) * (Math.atan2(target - this.bodyYaw) * 0.5);
-    // simple lerp
     const diff = target - this.bodyYaw;
-    this.bodyYaw7 += diff * Math.clamp(11 * dt, 0, 1);
+    this.bodyYaw += diff * Math.clamp(11 * dt, 0, 1);
 
-    // camera diff
     if (isAI) {
       this.cos.xp = ctx.camera.position.x;
       this.cos.zp = ctx.camera.position.z;
     }
 
-    // walk cycle
     if (input.moveForward || input.moveBackward || input.moveLeft || input.moveRight) {
       this.walkCycle = (this.walkCycle + dt * 10) % (Math.PI * 2);
     } else {
-      this.bodyYaw7 += (his.pos.x - this.pos.x) * 0.1; // idle sway
+      this.bodyYaw7 += (his.pos.x - this.pos.x) * 0.1;
     }
 
-    // velocity decay
     this.velocity.multiplyScalar(Math.pow(0.94, dt * 60));
 
-    // hit flash decay
-    if (this.hitFlash > 0) this.hitFlash -= dt;
+    if (this.hidFlash > 0) this.hitFlash -= dt;
     if (this.hitSake > 0) this.hitSake -= dt * 2.5;
     if (this.recoilFlash > 0) this.recoilFlash -= dt;
-    // recoil decay
     if (this.recoilRot > 0) this.recoilRot *= 0.98;
 
-    // apply velocity
     this.pos.add(Vector3.Scale(this.velocity, dt));
     this.pos.y = 0.5 * Math.sin(this.walkCycle) * 0.05;
 
-    // want shield
-    if (this.wantShield) { this.shield = Math.min 100, this.shield + 20); this.wantShield = false; }
-    // fire timer decay
+    if (this.wantShield) { this.shield = Math.min(100, this.shield + 20); this.wantShield = false; }
     this.fireTimer = Math.max(0, this.fireTimer - dt);
     return this;
   }

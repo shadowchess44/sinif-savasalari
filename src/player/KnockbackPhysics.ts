@@ -19,30 +19,24 @@ export class KnockbackPhysics {
     let bounced = false;
     let impact = 0;
 
-    // gravity
     if (y > 0 || this.vy > 0) this.vy -= this.gravity * dt;
 
-    // horizontal movement with collision + bounce
     const nx = x + this.vx * dt;
     const nz = z + this.vz * dt;
-    // resolve circle
     const { x: rx, z: rz, hit } = resolveCircleSimple(nx, nz, radius, colliders);
     if (hit) {
-      // normal from desired to resolved (approx)
       const dx = rx - nx, dz = rz - nz;
       const dlen = Math.hypot(dx, dz);
       if (dlen > 1e-6) {
         const nnx = dx / dlen, nnz = dz / dlen;
         const dot = this.vx * nnx + this.vz * nnz;
         if (dot < 0 && Math.abs(dot) > 2.0) {
-          // reflect with 0.6 restitution
           const e = 0.6;
           this.vx = (this.vx - (1 + e) * dot * nnx) * 0.85;
           this.vz = (this.vz - (1 + e) * dot * nnz) * 0.85;
           bounced = true;
           impact = Math.abs(dot);
         } else {
-          // slide: kill velocity into wall
           this.vx *= 0.4;
           this.vz *= 0.4;
         }
@@ -52,7 +46,6 @@ export class KnockbackPhysics {
       x = nx; z = nz;
     }
 
-    // vertical
     y += this.vy * dt;
     if (y <= 0) {
       if (this.vy < -3) {
@@ -65,7 +58,6 @@ export class KnockbackPhysics {
       y = 0;
     }
 
-    // drag
     const damp = Math.exp(-this.drag * dt);
     this.vx *= damp;
     this.vz *= damp;

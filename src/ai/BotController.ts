@@ -134,8 +134,9 @@ export class BotController {
     const botAliveTime = bot.botAliveTime;
     if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
-        // only fire ~10% of the time for reduced accuracy
-        if (Math.random() < 0.1) {
+        // only fire ~5-10% of the time for reduced accuracy
+        const fireProb = weapon === "kalem" ? 0.05 : 0.1;
+        if (Math.random() < fireProb) {
           bot.wantFire = true;
         }
       }

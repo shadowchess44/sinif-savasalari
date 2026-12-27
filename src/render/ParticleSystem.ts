@@ -105,12 +105,15 @@ export class Effects {
     const mid = from.add(to).scale(0.5);
     const m = MeshBuilder.CreateCylinder("tracer", { height: len, diameter: width, tessellation: 6 }, this.scene);
     m.position.copyFrom(mid);
+    // orient along dir
     const up = new Vector3(0, 1, 0);
     const axis = Vector3.Cross(up, dir);
     if (axis.length() > 1e-6) {
       const angle = Math.acos(Vector3.Dot(up, dir.normalize()) / (dir.length() || 1));
       m.rotationQuaternion = null;
+      // use rotation axis
       axis.normalize();
+      // Babylon: rotation from axis-angle
       const q = Quaternion.RotationAxis(axis, angle);
       m.rotationQuaternion = q;
     }
@@ -123,6 +126,7 @@ export class Effects {
   }
 
   slash(pos: Vector3, yaw: number, color: string): void {
+    // simple rotating disc slash
     const m = MeshBuilder.CreateDisc("slash", { radius: 1.4, tessellation: 12 }, this.scene);
     m.position.copyFrom(pos); m.position.y += 1.0;
     m.rotation.x = Math.PI / 2; m.rotation.z = yaw;

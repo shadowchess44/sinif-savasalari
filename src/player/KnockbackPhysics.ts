@@ -49,7 +49,7 @@ export class KnockbackPhysics {
       }
       x = rx; z = rz;
     } else {
-      x = ng; z = nz;
+      x = nx; z = nz;
     }
 
     // vertical
@@ -69,7 +69,7 @@ export class KnockbackPhysics {
     const damp = Math.exp(-this.drag * dt);
     this.vx *= damp;
     this.vz *= damp;
-    if (Math.abs(this.vx) < 0.05 && y <= 0) this.vy = 0;
+    if (Math.abs(this.vy) < 0.05 && y <= 0) this.vy = 0;
 
     return { pos: { x, y, z }, bounced, impact };
   }

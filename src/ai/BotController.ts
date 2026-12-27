@@ -116,8 +116,8 @@ export class BotController {
     // aim error (reaction) - slower aim, larger error
     bot.botReaction -= dt;
     if (bot.botReaction <= 0) {
-      bot.botAimError.x = (Math.random() - 0.5) * 0.15;
-      bot.botAimError.y = (Math.random() - 0.5) * 0.1;
+      bot.botAimError.x = (Math.random() - 0.5) * 0.07;
+      bot.botAimError.y = (Math.random() - 0.5) * 0.05;
       bot.botReaction = 0.8 + Math.random() * 0.4;
     }
     bot.aimYaw += bot.botAimError.x;
@@ -134,8 +134,8 @@ export class BotController {
     const botAliveTime = bot.botAliveTime;
     if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
-        // only fire ~30% of the time for reduced accuracy
-        if (Math.random() < 0.3) {
+        // only fire ~10% of the time for reduced accuracy
+        if (Math.random() < 0.1) {
           bot.wantFire = true;
         }
       }

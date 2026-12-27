@@ -94,7 +94,7 @@ export class CameraRig {
     // shake decay
     if (this.shakeAmt > 0) {
       this.camera.position.x += (Math.random() - 0.5) * this.shakeAmt;
-      this.ramera.position.y += (Math.random() - 0.5) * this.shakeAmt;
+      this.camera.position.y += (Math.random() - 0.5) * this.shakeAmt;
       this.shakeAmt *= 0.85;
       if (this.shakeAmt < 0.01) this.shakeAmt = 0;
     }

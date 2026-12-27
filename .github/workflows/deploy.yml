@@ -22,7 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Assemble chunked source files
         run: |
           set -e
@@ -31,7 +30,7 @@ jobs:
             cat "$base".chunk* | base64 -d > "$base"
             rm -f "$base".chunk*
           done
-      - run: npm ci
+      - run: npm install
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

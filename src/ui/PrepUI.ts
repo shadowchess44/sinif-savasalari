@@ -75,7 +75,7 @@ export class PrepUI {
 
   setTimer(n: number): void { this.timerEl.textContent = String(Math.ceil(n)); }
 
-  show(): void { this.root.classList.remove("hidden"); }
-  hide(): void { this.root.classList.add("hidden"); }
+  show(): void { this.root.classList.remove("hidden"); this.root.style.display = ""; }
+  hide(): void { this.root.classList.add("hidden"); this.root.style.display = "none"; }
   dispose(): void { this.root.remove(); }
 }

@@ -63,17 +63,17 @@ export class WeaponSystem {
           // head?
           const headY = t.pos.y + 1.7;
           const headDist = Math.hypot(t.pos.x - origin.x, headY - origin.y, t.pos.z - origin.z);
-          const isHead = headDist <= def.range && Math.abs(( (t.pos.x-origin.x)*dx + (headY-origin.y)*dy + (t.pos.z - origin.z)*dz )/headDist) > 0.85;
+          const isHead = headDist <= def.range && Math.abs(( (t.pos.x-origin.x)*dx + (headY-origin.y)*dy + (t.pos.z-origin.z)*dz)/headDist) > 0.85;
           const dmg = def.damage * (isHead ? def.headMultiplier : 1);
           const dealt = t.applyDamage(dmg, shooter.id, { x: dx, y: 0.2, z: dz }, def.knockback);
           shooter.damageDealt += dealt;
           if (!t.alive) { shooter.kills++; }
-          results.push({ hit: true, headshot: isHead, damage: dealt, point: { x: t.pos.x, y: t.pos.y + 1, z: t.pos.z}, killedId: t.alive ? null : t.id });
+          results.push({ hit: true, headshot: isHead, damage: dealt, point: { x: t.pos.x, y: t.pos.y + 1, z: t.pos.z }, killedId: t.alive ? null : t.id });
           hitAny = true;
           if (onTracer) onTracer(origin, { x: t.pos.x, y: t.pos.y + 1, z: t.pos.z }, color);
         }
         if (!hitAny) {
-          const end = { x: origin.x + dx * def.range, y: origin.y + dy * def.range, z: origin.z: dir.z*def.range };
+          const end = { x: origin.x + dx * def.range, y: origin.y + dy * def.range, z: origin.z + dz * def.range };
           if (onTracer) onTracer(origin, end, color);
         }
         if (onTracer) onTracer(origin, { x: origin.x + dx * 0.6, y: origin.y + dy * 0.6, z: origin.z + dz * 0.6 }, color);
@@ -83,7 +83,8 @@ export class WeaponSystem {
       // hitscan
       // static collision distance
       let staticDist = def.range;
-      const sh = (window as any).__paycastStatic; // use ctx raycast if provided? We'll pass via global? Instead accept ctx in fire signature? Add param.
+      const sh = (window as any).__raycastStatic;
+      // use ctx raycast if provided? We'll pass via global? Instead accept ctx in fire signature? Add param.
       // We'll handle static via a simple approach: check actors first then clamp by world bounds.
       // Find nearest actor hit
       let bestT: Actor | null = null;
@@ -94,9 +95,9 @@ export class WeaponSystem {
         if (t === shooter || !t.alive || t.team === shooter.team) continue;
         // sphere tests: head sphere and body sphere
         const headY = t.pos.y + 1.72;
-        const bodyY= t.pos.y + 0.95;
+        const bodyY = t.pos.y + 0.95;
         // head
-        const hhvx = t.pos.x - origin.x, hvy = headY - origin.y, hvz3 = t.pos.z - origin.z;
+        const hvx = t.pos.x - origin.x, hvy = headY - origin.y, hvz = t.pos.z - origin.z;
         // ray-sphere intersection
         const headHit = raySphere(origin, { x: dx, y: dy, z: dz }, { x: t.pos.x, y: headY, z: t.pos.z }, 0.26, def.range);
         const bodyHit = raySphere(origin, { x: dx, y: dy, z: dz }, { x: t.pos.x, y: bodyY, z: t.pos.z }, 0.42, def.range);
@@ -151,8 +152,8 @@ function raySphere(origin: { x: number; y: number; z: number }, dir: { x: number
   return t;
 }
 
-function distanceToAABB(origin: { x: number; y: number; z: number; }, dir: { x: number; y: number; z: number }, maxDist: number): number {
-  // room walls at +/-19.5 (inner)
+function distanceToAABB(origin: { x: number; y: number; z: number }, dir: { x: number; y: number; z: number }, maxDist: number): number {
+  // room walls at +/-20 (inner)
   let t = maxDist;
   // x slabs
   const slabs = [

@@ -70,6 +70,7 @@ export class Game {
     this.weapons = new WeaponSystem();
     this.botCtrl = new BotController();
     this.camera = new CameraRig(this.sceneMgr.scene, this.sceneMgr.materials, canvas);
+    this.camera.mode = "tps";
 
     // UI
     this.menuUI = new MenuUI(uiRoot, (m) => this.startPrep(m), () => this.settings.show());
@@ -121,6 +122,8 @@ export class Game {
     this.menuUI.hide();
     this.phase = "prep";
     this.prepLeft = 20;
+    // cleanup any leftover result screen
+    document.querySelectorAll(".result-root").forEach((e) => e.remove());
     this.prepUI.show();
     this.touch.show();
   }
@@ -159,9 +162,11 @@ export class Game {
       this.actors.push(a);
     }
 
-    // camera reset
+    // camera reset - force TPS
     this.camera.yaw = Math.PI / 2; this.camera.pitch = -0.05; this.camera.mode = "tps";
     this.camera.resetTpsSmoothing();
+    this.prepUI.hide();
+    document.querySelectorAll(".result-root").forEach((e) => e.remove());
 
     this.phase = "playing";
     this.prepUI.hide();

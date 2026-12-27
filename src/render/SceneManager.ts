@@ -58,6 +58,7 @@ export class SceneManager {
   applyQuality(q: QualitySettings): void {
     this.quality = q;
     this.engine.setHardwareScalingLevel(q.hardwareScalingLevel);
+    // shadows toggle: recreate generator if needed
     if (q.shadows && !this.shadows) {
       const sg = new ShadowGenerator(q.level === "high" ? 2048 : 1024, this.dirLight);
       if (q.level === "high") { sg.usePercentageCloserFiltering = true; sg.filteringQuality = ShadowGenerator.QUALITY_HIGH; }
@@ -68,6 +69,7 @@ export class SceneManager {
       this.shadows.dispose();
       this.shadows = null;
     }
+    // update materials library quality and rebuild mesh materials
     this.materials.setQuality(q);
     for (const mesh of this.scene.meshes) {
       const mat = mesh.material as any;
@@ -80,6 +82,7 @@ export class SceneManager {
         }
       }
     }
+    // shadows receive flags
     for (const mesh of this.scene.meshes) {
       mesh.receiveShadows = q.shadows;
     }

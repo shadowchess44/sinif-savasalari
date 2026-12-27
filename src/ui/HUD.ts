@@ -54,14 +54,14 @@ export class HUD {
     for (let i = 0; i < 2; i++) {
       const s = document.createElement("div");
       s.className = "slot";
-      s.innerHTML = `<span class="num">${i + 1}</span><div class="icon" style="background:#333"></div><span>-</span>`;
+      s.innerHTML = `<span class="num">${i + 1}</span><div class="icon">-</div><span>-</span>`;
       slots.appendChild(s);
       this.slots.push(s);
     }
     // bomb slot
     const bs = document.createElement("div");
     bs.className = "slot";
-    bs.innerHTML = `<span class="num">Q</span><div class="icon" style="background:#7fd6ff"></div><span>Bomba</span>`;
+    bs.innerHTML = `<span class="num">Q</span><div class="icon">💣</div><span>Bomba</span>`;
     slots.appendChild(bs);
     this.slots.push(bs);
   }
@@ -88,14 +88,15 @@ export class HUD {
   setSlots(weapons: string[], selected: number, bombCount: number): void {
     const colors: Record<string, string> = { silgi: "#f3b7c6", cetvel: "#c9a25a", kalem: "#f6d34a", deneme: "#2b8fd6" };
     const names: Record<string, string> = { silgi: "Silgi", cetvel: "Cetvel", kalem: "Kalem", deneme: "Deneme" };
+    const icons: Record<string, string> = { silgi: "🧽", cetvel: "📏", kalem: "✏️", deneme: "📗" };
     for (let i = 0; i < 2; i++) {
       const s = this.slots[i];
       const id = weapons[i];
       s.classList.toggle("active", i === selected);
       const icon = s.querySelector(".icon") as HTMLDivElement;
       const label = s.querySelectorAll("span")[1] as HTMLSpanElement;
-      if (id) { icon.style.background = colors[id] || "#555"; label.textContent = names[id] || id; }
-      else { icon.style.background = "#333"; label.textContent = "-"; }
+      if (id) { icon.style.background = colors[id] || "#555"; icon.textContent = icons[id] || "?"; label.textContent = names[id] || id; }
+      else { icon.style.background = "#333"; icon.textContent = "-"; label.textContent = "-"; }
     }
     this.bombCount.textContent = `💣 x${bombCount}`;
   }

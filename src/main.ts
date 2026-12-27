@@ -1,0 +1,8 @@
+import "./ui/styles.css";
+import { Game } from "./core/Game";
+
+const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
+const ui = document.getElementById("ui") as HTMLElement;
+const game = new Game(canvas, ui);
+
+window.addEventListener("beforeunload", () => game.dispose());

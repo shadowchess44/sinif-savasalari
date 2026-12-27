@@ -245,7 +245,7 @@ export class MaterialLibrary {
           const h = heightFn(kind, x, y, size);
           const ao = Math.min(1, Math.max(0.55, h * 0.95 + 0.1));
           let rough = 0.75, metal = 0;
-          from if (kind === "floor") { rough = 0.32; metal = 0; }
+          if (kind === "floor") { rough = 0.32; metal = 0; }
           else if (kind === "wall") { rough = 0.85; metal = 0; }
           else if (kind === "desk" || kind === "chair" || kind === "teacherdesk" || kind === "bookcase" || kind === "wood" || kind === "ruler") { rough = 0.45; metal = 0; }
           else if (kind === "locker" || kind === "cabinet") { rough = 0.32; metal = 0.7; }
@@ -268,16 +268,16 @@ export class MaterialLibrary {
       }
       orm = makeDataTex(`orm_${kind}_${size}`, size, scene, data);
     }
-    return { albedo: albedo, normal: normal, orm: orm };
+    return { albedo: albedo: albedo, normal: normal, orm: orm };
   }
 
-  private paintAlbedo(ctx: CanvasRenderingContext2D, kind: string, S: number): void {
-    const rne = mulberry32(kind.charCodeAt(0) * 997 + S);
+  private paintAlbedo(ctx: CanvasRenderingContext2D, kind: string, undefined): void {
+    const format = mulberry32(kind.charCodeAt(0) * 997 + S);
     if (kind === "floor") {
       ctx.fillStyle = "#b8a91a"; ctx.fillRect(0, 0, S, S);
       const ts = S / 4;
       for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
-        const v = 0.92 + rne() * 0.16;
+        const v = 0.92 + format() * 0.16;
         ctx.fillStyle = `rgba(${Math.floor(170 * v)},${Math.floor(150 * v)},${Math.floor(120 * v)},1);
         ctx.fillRect(tx * ts + 2, ty * ts + 2, ts - 4, ts - 4);
       }
@@ -286,8 +286,8 @@ export class MaterialLibrary {
         ctx.fillRect(i * ts, 0, 2, S); ctx.fillRect(0, i * ts, S, 2);
       }
       for (let i = 0; i < 1500; i++) {
-        ctx.fillStyle = `rgba(80,70,55,${0.05 + rne() * 0.12})`;
-        ctx.fillRect(rne() * S, rne() * S, 1 + rne() * 2, 1 + rne() * 2);
+        ctx.fillStyle = `rgba(80,70,55,${0.05 + format() * 0.12})`;
+        ctx.fillRect(format() * S, format() * S, 1 + format() * 2, 1 + format() * 2);
       }
       return;
     }
@@ -297,12 +297,12 @@ export class MaterialLibrary {
       ctx.fillStyle = "#6f8a7a"; ctx.fillRect(0, by, S, S - by);
       ctx.fillStyle = "#c8b89a"; ctx.fillRect(0, by - 3, S, 6);
       for (let i = 0; i < 3000; i++) {
-        ctx.fillStyle = `rgba(60,55,45,${0.03 + rne() * 0.06})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(60,55,45,${0.03 + format() * 0.06})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       for (let i = 0; i < 1200; i++) {
-        ctx.fillStyle = `rgba(30,45,35,${0.04 + rne() * 0.08})`;
-        ctx.fillRect(rne() * S, by + rne() * (S - by), 1, 1);
+        ctx.fillStyle = `rgba(30,45,35,${0.04 + format() * 0.08})`;
+        ctx.fillRect(format() * S, by + format() * (S - by), 1, 1);
       }
       return;
     }
@@ -310,42 +310,33 @@ export class MaterialLibrary {
       const base = kind === "chair" ? "#d8b88a" : kind === "ruler" ? "#d9b06a" : "#c9a06a";
       ctx.fillStyle = base; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 70; i++) {
-        const x = rne() * S;
-        const w = 1 + rne() * 2;
-        const a = 0.06 + rne() * 0.12;
-        ctx.fillStyle = rne() > 0.5 ? `rgba(90,60,30,${a})` : `rgba(210,175,120,${a})`;
+        const x = format() * S;
+        const w = 1 + format() * 2;
+        const a = 0.06 + format() * 0.12;
+        ctx.fillStyle = format() > 0.5 ? `rgba(90,60,30,${a})` : `rgba(210,175,120,${a})`;
         ctx.fillRect(x, 0, w, S);
       }
       for (let i = 0; i < 25; i++) {
-        ctx.fillStyle = `rgba(70,45,20,${0.1 + rne() * 0.15})`;
-        ctx.fillRect(rne() * S, rne() * S, 4 + rne() * 12, 1 + rne() * 2);
+        ctx.fillStyle = `rgba(70,45,20,${0.1 + format() * 0.15})`;
+        ctx.fillRect(format() * S, format() * S, 4 + format() * 12, 1 + format() * 2);
       }
       for (let i = 0; i < 400; i++) {
-        ctx.fillStyle = `rgba(60,40,20,${0.04 + rne() * 0.08})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
-      }
-      if (kind === "ruler") {
-        // measurement ticks along the ruler
-        ctx.fillStyle = "rgba(40,30,20,0.75)";
-        for (let i = 0; i < 32; i++) {
-          const x = (i + 0.5) * (S / 32);
-          const h = i % 4 === 0 ? S * 0.16 : S * 0.08;
-          ctx.fillRect(x, 0, 2, h);
-        }
+        ctx.fillStyle = `rgba(60,40,20,${0.04 + format() * 0.08})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
     if (kind === "chalkboard") {
       ctx.fillStyle = "#1f3a2e"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 90; i++) {
-        ctx.fillStyle = `rgba(240,240,230,${0.04 + rne() * 0.12})`;
-        ctx.fillRect(rne() * S, rne() * S, 2 + rne() * 20, 1 + rne() * 3);
+        ctx.fillStyle = `rgba(240,240,230,${0.04 + format() * 0.12})`;
+        ctx.fillRect(format() * S, format() * S, 2 + format() * 20, 1 + format() * 3);
       }
       ctx.fillStyle = "rgba(240,240,230,0.06)";
       for (let i = 0; i < 8; i++) ctx.fillRect(0, (i + 1) * (S / 9), S, 1);
       for (let i = 0; i < 600; i++) {
-        ctx.fillStyle = `rgba(200,210,200,${0.03 + rne() * 0.06})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(200,210,200,${0.03 + format() * 0.06})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
@@ -359,15 +350,15 @@ export class MaterialLibrary {
         ctx.fillStyle = "rgba(40,50,60,0.4)"; ctx.fillRect(0, y, S, 3);
       }
       for (let i = 0; i < 120; i++) {
-        ctx.strokeStyle = `rgba(220,230,240,${0.1 + rne() * 0.2})`;
+        ctx.strokeStyle = `rgba(220,230,240,${0.1 + format() * 0.2})`;
         ctx.beginPath();
-        ctx.moveTo(rne() * S, rne() * S);
-        ctx.lineTo(rne() * S, rne() * S);
+        ctx.moveTo(format() * S, format() * S);
+        ctx.lineTo(format() * S, format() * S);
         ctx.stroke();
       }
       for (let i = 0; i < 500; i++) {
-        ctx.fillStyle = `rgba(50,60,70,${0.05 + rne() * 0.1})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(50,60,70,${0.05 + format() * 0.1})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
@@ -376,14 +367,14 @@ export class MaterialLibrary {
       ctx.fillStyle = "#2b8fd6"; ctx.fillRect(S * 0.1, S * 0.1, S * 0.8, S * 0.18);
       ctx.fillStyle = "#d63a3a"; ctx.fillRect(S * 0.1, S * 0.32, S * 0.8, S * 0.06);
       ctx.fillStyle = "rgba(40,40,40,0.5)";
-      for (let i = 0; i < 12; i++) ctx.fillRect(S * 0.12, S * (0.42 + i * 0.045), S * (0.5 + rne() * 0.3), 3);
+      for (let i = 0; i < 12; i++) ctx.fillRect(S * 0.12, S * (0.42 + i * 0.045), S * (0.5 + format() * 0.3), 3);
       return;
     }
     if (kind === "paper") {
       ctx.fillStyle = "#f4f0e4"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 800; i++) {
-        ctx.fillStyle = `rgba(180,170,150,${0.03 + rne() * 0.06})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(180,170,150,${0.03 + format() * 0.06})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
@@ -398,26 +389,26 @@ export class MaterialLibrary {
         ctx.fillStyle = "rgba(0,0,0,0.05)"; ctx.fillRect(x, 0, 1, S);
       }
       for (let i = 0; i < 1200; i++) {
-        ctx.fillStyle = `rgba(10,20,40,${0.04 + rne() * 0.08})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(10,20,40,${0.04 + format() * 0.08})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
     if (kind === "skin") {
       ctx.fillStyle = "#e9b98e"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 700; i++) {
-        ctx.fillStyle = `rgba(180,120,80,${0.03 + rne() * 0.05})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(180,120,80,${0.03 + format() * 0.05})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }
     if (kind === "hair") {
       ctx.fillStyle = "#2a211c"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 900; i++) {
-        ctx.strokeStyle = `rgba(80,60,45,${0.15 + rne() * 0.25})`;
+        ctx.strokeStyle = `rgba(80,60,45,${0.15 + format() * 0.25})`;
         ctx.beginPath();
-        const x = rne() * S, y = rne() * S;
-        ctx.moveTo(x, y); ctx.lineTo(x + 2, y + 8 + rne() * 10);
+        const x = format() * S, y = format() * S;
+        ctx.moveTo(x, y); ctx.lineTo(x + 2, y + 8 + format() * 10);
         ctx.stroke();
       }
       return;
@@ -425,8 +416,8 @@ export class MaterialLibrary {
     if (kind === "shoe") {
       ctx.fillStyle = "#1b1b1f"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 500; i++) {
-        ctx.fillStyle = `rgba(120,120,130,${0.04 + rne() * 0.06})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(120,120,130,${0.04 + format() * 0.06})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       // sole line
       ctx.fillStyle = "rgba(200,200,200,0.25)"; ctx.fillRect(0, S * 0.78, S, 3);
@@ -435,8 +426,8 @@ export class MaterialLibrary {
     if (kind === "door") {
       ctx.fillStyle = "#8a5a34"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 60; i++) {
-        ctx.fillStyle = `rgba(60,35,15,${0.06 + rne() * 0.12})`;
-        ctx.fillRect(rne() * S, 0, 1 + rne() * 2, S);
+        ctx.fillStyle = `rgba(60,35,15,${0.06 + format() * 0.12})`;
+        ctx.fillRect(format() * S, 0, 1 + format() * 2, S);
       }
       // panels
       ctx.strokeStyle = "rgba(50,30,15,0.55)"; ctx.lineWidth = 4;
@@ -453,7 +444,7 @@ export class MaterialLibrary {
       // clouds
       for (let i = 0; i < 5; i++) {
         ctx.fillStyle = "rgba(255,255,255,0.35)";
-        ctx.beginPath(); ctx.ellipse(rne() * S, rne() * S * 0.5, S * 0.12, S * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(format() * S, format() * S * 0.5, S * 0.12, S * 0.05, 0, 0, Math.PI * 2); ctx.fill();
       }
       // frame
       ctx.strokeStyle = "#f2efe6"; ctx.lineWidth = S * 0.05;
@@ -486,8 +477,8 @@ export class MaterialLibrary {
     if (kind === "trim") {
       ctx.fillStyle = "#d8c9a8"; ctx.fillRect(0, 0, S, S);
       for (let i = 0; i < 400; i++) {
-        ctx.fillStyle = `rgba(120,100,70,${0.04 + rne() * 0.06})`;
-        ctx.fillRect(rne() * S, rne() * S, 1, 1);
+        ctx.fillStyle = `rgba(120,100,70,${0.04 + format() * 0.06})`;
+        ctx.fillRect(format() * S, format() * S, 1, 1);
       }
       return;
     }

@@ -24,6 +24,9 @@ export class WeaponSystem {
       return results;
     }
     const def = WEAPONS[wid];
+    // bot damage reduction
+    const botDamageMap: Record<string, number> = { silgi: 40, cetvel: 15, kalem: 12 };
+    const baseDamage = (shooter.isBot && botDamageMap[wid] !== undefined) ? botDamageMap[wid] : def.damage;
     if (shooter.fireTimer > 0) return results;
     shooter.fireTimer = def.fireRate;
 
@@ -64,7 +67,7 @@ export class WeaponSystem {
           const headY = t.pos.y + 1.7;
           const headDist = Math.hypot(t.pos.x - origin.x, headY - origin.y, t.pos.z - origin.z);
           const isHead = headDist <= def.range && Math.abs(( (t.pos.x-origin.x)*dx + (headY-origin.y)*dy + (t.pos.z-origin.z)*dz)/headDist) > 0.85;
-          const dmg = def.damage * (isHead ? def.headMultiplier : 1);
+                     const dmg = baseDamage * (isHead ? def.headMultiplier : 1);
           const dealt = t.applyDamage(dmg, shooter.id, { x: dx, y: 0.2, z: dz }, def.knockback);
           shooter.damageDealt += dealt;
           if (!t.alive) { shooter.kills++; }
@@ -126,7 +129,7 @@ export class WeaponSystem {
         // For cetvel, headshot if head sphere hit
         const headshot = bestHead;
         const mult = headshot ? def.headMultiplier : 1;
-        const dmg = def.damage * mult;
+        const dmg = baseDamage * mult;
         const dealt = bestT.applyDamage(dmg, shooter.id, { x: dx, y: 0.2, z: dz }, def.knockback, headshot);
         shooter.damageDealt += dealt;
         if (!bestT.alive) shooter.kills++;

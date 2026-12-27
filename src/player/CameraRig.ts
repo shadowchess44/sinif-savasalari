@@ -58,11 +58,10 @@ export class CameraRig {
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const dist = this.zoom ? 2.6 : 4.2;
-      const pivot = new Vector3(playerPos.x, playerPos.y + 1.55, playerPos.z);
-      let camPos = pivot.subtract(forward.scale(dist)).add(right.scale(0.72));
-      camPos.y += 0.5;
-      // clamp
+      const dist = this.zoom ? 2.2 : 2.6;
+      const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
+      let camPos = pivot.subtract(forward.scale(dist)).add(right.scale(0.55));
+      camPos.y += 0.15;
       camPos.x = Math.max(-19.2, Math.min(19.2, camPos.x));
       camPos.z = Math.max(-19.2, Math.min(19.2, camPos.z));
       camPos.y = Math.max(0.45, Math.min(5.8, camPos.y));
@@ -91,7 +90,6 @@ export class CameraRig {
     }
     if (this.viewModel && this.mode !== "fps") this.viewModel.setEnabled(false);
 
-    // shake decay
     if (this.shakeAmt > 0) {
       this.camera.position.x += (Math.random() - 0.5) * this.shakeAmt;
       this.camera.position.y += (Math.random() - 0.5) * this.shakeAmt;
@@ -99,7 +97,6 @@ export class CameraRig {
       if (this.shakeAmt < 0.01) this.shakeAmt = 0;
     }
 
-    // fov zoom
     const targetFov = this.zoom ? 0.55 : (this.mode === "fps" ? 0.85 : 0.9);
     this.camera.fov += (targetFov - this.camera.fov) * 0.15;
   }
@@ -123,7 +120,6 @@ function buildViewModel(scene: Scene, mats: MaterialLibrary, id: string): Transf
   return root;
 }
 
-// avoid circular import: re-export helper from CharacterModel
 import { buildWeaponMesh } from "./CharacterModel";
 function buildWeaponMeshImported(scene: Scene, mats: MaterialLibrary, id: string): TransformNode {
   return buildWeaponMesh(scene, mats, id);

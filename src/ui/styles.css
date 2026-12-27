@@ -24,7 +24,6 @@
 .menu-root, .prep-root, .result-root, .settings-root { pointer-events: auto; }
 .hidden { display: none !important; }
 
-/* Menu */
 .menu-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background:
@@ -105,7 +104,6 @@
   background: rgba(0,0,0,0.18);
 }
 
-/* Prep */
 .prep-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, rgba(23,30,34,0.55), rgba(23,30,34,0.88));
@@ -157,7 +155,6 @@
 .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 
-/* HUD */
 .hud { position: absolute; inset: 0; pointer-events: none; }
 .hud-top { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
 .hud-pill {
@@ -221,7 +218,6 @@
 .hitmarker::before { left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
 .hitmarker::after { top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
 
-/* Touch */
 .touch-controls { position: absolute; inset: 0; pointer-events: none; }
 .joystick {
   position: absolute; bottom: 24px; left: 24px; width: 120px; height: 120px; border-radius: 50%;
@@ -248,7 +244,6 @@
 .touch-btn.primary { background: linear-gradient(180deg, #ff7a6a, #ff5b4d); border-color: #ff7a6a; }
 .touch-btn.small { width: 52px; height: 52px; font-size: 9px; }
 
-/* Result */
 .result-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background: rgba(23,30,34,0.88); backdrop-filter: blur(8px);
@@ -264,7 +259,6 @@
 .result-title.lose { color: var(--red); text-shadow: 0 0 18px rgba(255,91,77,0.4); }
 .result-stats { color: var(--muted); font-size: 14px; margin: 16px 0 20px; line-height: 1.8; font-weight: 600; }
 
-/* Settings */
 .settings-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background: rgba(23,30,34,0.88);
@@ -284,7 +278,6 @@
 .qbtn.active { background: linear-gradient(180deg, var(--accent), var(--accent2)); color: #1a2428; border-color: var(--accent); }
 .qbtn:hover { filter: brightness(1.1); }
 
-/* toast */
 .toast {
   position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
   background: rgba(23,30,34,0.9); border: 1px solid var(--accent); color: var(--text);

@@ -58,10 +58,9 @@ export class HUD {
       slots.appendChild(s);
       this.slots.push(s);
     }
-    // bomb slot
     const bs = document.createElement("div");
     bs.className = "slot";
-    bs.innerHTML = `<span class="num">Q</span><div class="icon">💣</div><span>Bomba</span>`;
+    bs.innerHTML = `<span class="num">Q</span><div class="icon" data-icon="bomb"></div><span>Bomba</span>`;
     slots.appendChild(bs);
     this.slots.push(bs);
   }
@@ -86,19 +85,31 @@ export class HUD {
   setTop(text: string): void { this.topPill.textContent = text; }
 
   setSlots(weapons: string[], selected: number, bombCount: number): void {
-    const colors: Record<string, string> = { silgi: "#f3b7c6", cetvel: "#c9a25a", kalem: "#f6d34a", deneme: "#2b8fd6" };
-    const names: Record<string, string> = { silgi: "Silgi", cetvel: "Cetvel", kalem: "Kalem", deneme: "Deneme" };
-    const icons: Record<string, string> = { silgi: "🧽", cetvel: "📏", kalem: "✏️", deneme: "📗" };
+    const colors: Record<string, string> = { silgi: "#f3b7c6", cetvel: "#c9a25a", kalem: "#f6d34a", deneme: "#2b8fd6", pecete: "#b388ff" };
+    const names: Record<string, string> = { silgi: "Silgi", cetvel: "Cetvel", kalem: "Kalem", deneme: "Deneme", pecete: "Peçete" };
+    const icons: Record<string, string> = {
+      silgi: `<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="8" width="18" height="8" rx="2" fill="#f3b7c6"/><rect x="15" y="8" width="6" height="8" rx="1" fill="#f2efe6"/><rect x="3" y="7" width="18" height="2" rx="1" fill="rgba(0,0,0,0.15)"/></svg>`,
+      cetvel: `<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="9" width="20" height="6" rx="1" fill="#c9a25a"/><g stroke="#273338" stroke-width="1"><line x1="5" y1="9" x2="5" y2="12"/><line x1="8" y1="9" x2="8" y2="11"/><line x1="11" y1="9" x2="11" y2="12"/><line x1="14" y1="9" x2="14" y2="11"/><line x1="17" y1="9" x2="17" y2="12"/><line x1="20" y1="9" x2="20" y2="11"/></g></svg>`,
+      kalem: `<svg viewBox="0 0 24 24" width="22" height="22"><polygon points="4,12 4,16 18,16 20,14 18,12" fill="#f6d34a"/><rect x="2" y="12" width="3" height="4" rx="1" fill="#e8a0a0"/><polygon points="18,12 21,14 18,16" fill="#555"/><rect x="6" y="12" width="1" height="4" fill="rgba(0,0,0,0.15)"/></svg>`,
+      deneme: `<svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="16" height="18" rx="2" fill="#2b8fd6"/><rect x="6" y="3" width="12" height="18" fill="#f2efe6"/><rect x="7" y="6" width="10" height="1" fill="#b7c7a8"/><rect x="7" y="9" width="10" height="1" fill="#b7c7a8"/><rect x="7" y="12" width="7" height="1" fill="#b7c7a8"/></svg>`,
+      pecete: `<svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="10" width="16" height="10" rx="3" fill="#f2efe6"/><ellipse cx="12" cy="10" rx="7" ry="3" fill="#b388ff"/><circle cx="9" cy="15" r="1.2" fill="#b388ff"/><circle cx="15" cy="14" r="1" fill="#b388ff"/></svg>`,
+    };
+    const bombSvg = `<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="14" r="7" fill="#7c4dff"/><path d="M12 7 Q14 4 17 5" stroke="#f6d34a" stroke-width="2" fill="none"/><circle cx="18" cy="5" r="1.5" fill="#ff9800"/></svg>`;
     for (let i = 0; i < 2; i++) {
       const s = this.slots[i];
       const id = weapons[i];
       s.classList.toggle("active", i === selected);
       const icon = s.querySelector(".icon") as HTMLDivElement;
       const label = s.querySelectorAll("span")[1] as HTMLSpanElement;
-      if (id) { icon.style.background = colors[id] || "#555"; icon.textContent = icons[id] || "?"; label.textContent = names[id] || id; }
-      else { icon.style.background = "#333"; icon.textContent = "-"; label.textContent = "-"; }
+      if (id) { icon.style.background = "transparent"; icon.innerHTML = icons[id] || "?"; label.textContent = names[id] || id; }
+      else { icon.style.background = "#333"; icon.innerHTML = "-"; label.textContent = "-"; }
     }
-    this.bombCount.textContent = `💣 x${bombCount}`;
+    const bombSlot = this.slots[2];
+    if (bombSlot) {
+      const bi = bombSlot.querySelector(".icon") as HTMLDivElement;
+      if (bi) { bi.style.background = "transparent"; bi.innerHTML = bombSvg; }
+    }
+    this.bombCount.innerHTML = `${bombSvg} x${bombCount}`;
   }
 
   addKill(msg: string): void {

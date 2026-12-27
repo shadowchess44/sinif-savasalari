@@ -243,7 +243,7 @@ export class CharacterModel {
     const skullTop = MeshBuilder.CreateSphere("skullTop", { diameter: 0.4, segments: 12 }, scene); skullTop.material = skin; skullTop.parent = headPivot; skullTop.position.set(0, 0.14, 0); skullTop.scaling.set(0.95, 0.5, 0.95);
     // hair: rounded cap (hemisphere) + sideburns + nape finish
     const hairCap = MeshBuilder.CreateSphere("hairCap", { diameter: 0.46, segments: 16 }, scene);
-    hairCap.material = hair; hairCap.parent = headPivot; hairCap.position.set(0, 0.34, -0.04); hairCap.scaling.set(1.06, 0.46, 1.0);
+    hairCap.material = hair; hairCap.parent = headPivot; hairCap.position.set(0, 0.34, -0.04); hairCap.scaling.set(1.0, 0.62, 1.0);
     const hairBangs = MeshBuilder.CreateSphere("hairBangs", { diameter: 0.4, segments: 12 }, scene);
     hairBangs.material = hair; hairBangs.parent = headPivot; hairBangs.position.set(0, 0.26, 0.16); hairBangs.scaling.set(1.0, 0.32, 0.7);
     const hairSideL = MeshBuilder.CreateSphere("hairSideL", { diameter: 0.22, segments: 10 }, scene); hairSideL.material = hair; hairSideL.parent = headPivot; hairSideL.position.set(-0.19, 0.24, 0.04); hairSideL.scaling.set(0.7, 1.0, 0.8);

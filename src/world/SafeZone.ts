@@ -5,7 +5,7 @@ export class SafeZoneLogic {
   radius: number;
   segments: ZoneSegment[];
   segIndex = 0;
-  segTime = 0;
+  segTime = 0; // time elapsed in current segment (shrink or hold)
   phase: "shrink" | "hold" = "shrink";
   damagePerSec = 4;
 
@@ -13,6 +13,7 @@ export class SafeZoneLogic {
     this.center = center;
     this.segments = segments;
     this.radius = segments.length ? segments[0].toRadius + 6 : 30;
+    // initial radius larger than first target so first segment shrinks
     this.radius = Math.max(this.radius, 28);
   }
 
@@ -21,6 +22,8 @@ export class SafeZoneLogic {
   update(dt: number): void {
     if (this.finished) return;
     const seg = this.segments[this.segIndex];
+    const startR = this.radius; // captured at segment start would be needed; store base
+    // We'll store start radius per segment
     if (this.segTime === 0 && this.phase === "shrink") {
       this._segStartRadius = this.radius;
       this._segTargetRadius = seg.toRadius;
@@ -57,6 +60,7 @@ export class SafeZoneLogic {
     return 0;
   }
 
+  // 0..1 progress of overall match zone (for HUD)
   progress(): number {
     return Math.min(1, (this.segments.length - (this.segments.length - this.segIndex)) / this.segments.length);
   }

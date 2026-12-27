@@ -59,6 +59,7 @@ export class Actor {
   botReaction = 0;
   botAimError = { x: 0, y: 0 };
   botLastKnown = { x: 0, z: 0, t: 0 };
+  botAliveTime = 0;
 
   constructor(id: string, name: string, isBot: boolean, team: 0 | 1, model: CharacterModel, inv: Inventory) {
     this.id = id; this.name = name; this.isBot = isBot; this.team = team;
@@ -69,7 +70,8 @@ export class Actor {
     this.hp = 100; this.alive = true; this.kills = 0; this.damageDealt = 0;
     this.pos = { x: pos.x, y: 0, z: pos.z }; this.yaw = yaw; this.pitch = 0;
     this.vy = 0; this.grounded = true; this.stun = 0; this.fireTimer = 0; this.dashCd = 0;
-    this.dashVel = { x: 0, z: 0 }; this.dashTimer = 0; this.slipTimer = 0; this.lastAttackerId = null;
+    this.dashVel = { x: 0, z: 0 }; this.dashTimer = 0; this.slipTimer = 0;     this.lastAttackerId = null;
+    this.botAliveTime = 0;
     this.moveInput = { x: 0, z: 0 }; this.wantJump = false; this.wantDash = false; this.wantFire = false;
     this.wantBomb = false; this.wantShield = false;
     this.shield = new ShieldSystem(); this.knock.reset();

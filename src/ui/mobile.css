@@ -1,0 +1,12 @@
+/* Telefon yerlesimi: HUD parcalari joystick, ates butonu ve birbirinin ustune binmesin */
+@media (max-width: 640px) {
+  .hud-left { top: 64px; bottom: auto; left: 14px; width: 150px; }
+  .hud-left .bar-label { font-size: 10px; }
+  .hud-right { top: 60px; bottom: auto; right: 14px; width: 104px; }
+  .hud-right .hint { display: none; }
+  .hud-bottom { bottom: 10px; left: 58%; gap: 7px; }
+  .slot { padding: 6px 8px; }
+  .slot .icon { width: 24px; height: 24px; font-size: 14px; }
+  .slot .num { top: 3px; left: 5px; font-size: 9px; }
+  .slot span { font-size: 11px; }
+}

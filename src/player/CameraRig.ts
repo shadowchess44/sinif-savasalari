@@ -27,6 +27,10 @@ export class CameraRig {
   toggleMode(): void {
     this.mode = this.mode === "tps" ? "fps" : "tps";
     this.camera.fov = this.mode === "fps" ? 0.85 : 0.9;
+    if (this.mode === "tps") {
+      if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
+      this.viewModelWeapon = null;
+    }
   }
 
   setZoom(z: boolean): void { this.zoom = z; }
@@ -44,13 +48,19 @@ export class CameraRig {
   shake(amount: number): void { this.shakeAmt = Math.max(this.shakeAmt, amount); }
 
   setViewModelWeapon(id: string | null): void {
+    if (this.mode !== "fps") {
+      if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
+      this.viewModelWeapon = null;
+      return;
+    }
     if (this.viewModelWeapon === id && this.viewModel) return;
     if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
     this.viewModelWeapon = id;
-    if (id && this.mode === "fps") {
+    if (id) {
       const wm = buildViewModel(this.scene, this.mats, id);
       wm.parent = this.camera;
-      wm.position.set(0.28, -0.22, 0.6);
+      wm.position.set(0.28, -0.18, 0.55);
+      wm.scaling.setAll(0.7);
       this.viewModel = wm;
     }
   }
@@ -61,7 +71,7 @@ export class CameraRig {
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 3.5 : 5.0;
+      const baseDist = this.zoom ? 2.2 : 2.6;
       const minDist = 1.6;
       const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
       let shoulder = 0.55;

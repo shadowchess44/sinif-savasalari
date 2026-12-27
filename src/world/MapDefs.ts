@@ -178,11 +178,13 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
 }
 
 export function raycastStatic(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number, colliders: Collider[]): { dist: number; nx: number; ny: number; nz: number } | null {
+  let x = ox + dx * 0;
   let best = maxDist + 1;
   let bestC: Collider | null = null;
   for (const c of colliders) {
     const t = rayAABB(ox, oy, oz, dx, dy, dz, maxDist, c);
-    if (t >= 0 && t < best) { best = t; bestC }; }
+    if (t >= 0 && t < best) { best = t; bestC = c; }
+  }
   if (!bestC || best > maxDist) return null;
   // normal: axis of closest face
   const px = ox + dx * best, py = oy + dy * best, pz = oz + dz * best;
@@ -197,11 +199,11 @@ export function raycastStatic(ox: number, oy: number, oz: number, dx: number, dy
   if (nx === 0 && ny === 0 && nz === 0) {
     // fallback by center
     const cx = (bestC.minX + bestC.maxX) / 2, cy = (bestC.minY + bestC.maxY) / 2, cz = (bestC.minZ + bestC.maxZ) / 2;
-    const vx = px - cx, vy = py - cy, vz = pz - cz;
-    const ax = Math.abs(vx), ay = Math.abs(vy), az = Math.abs(vz);
-    if (ax >= ay && ax >= az) nx = Math.sign(vx) || 1;
-    else if (ay >= ax && ay >= az) ny = Math.sign(vy) || 1;
-    else nz = Math.sign(vz) || 1;
+    const px2 = px - cx, py2 = py - cy, pz2 = pz - cz;
+    const ax = Math.abs(px2), ay = Math.abs(py2), az = Math.abs(pz2);
+    if (ax >= ay && ax >= az) nx = Math.sign(px2) || 1;
+    else if (ay >= ax && ay >= az) ny = Math.sign(py2) || 1;
+    else nz = Math.sign(pz2) || 1;
   }
   return { dist: best, nx, ny, nz };
 }

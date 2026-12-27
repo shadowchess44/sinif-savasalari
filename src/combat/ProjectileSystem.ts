@@ -40,6 +40,7 @@ export class ProjectileSystem {
   }
 
   update(dt: number): void {
+    // bombs
     for (let i = this.bombs.length - 1; i >= 0; i--) {
       const b = this.bombs[i];
       b.life -= dt;
@@ -48,6 +49,7 @@ export class ProjectileSystem {
       b.pos.y += b.vel.y * dt;
       b.pos.z += b.vel.z * dt;
       b.mesh.position.set(b.pos.x, Math.max(0.15, b.pos.y), b.pos.z);
+      // collision with ground or wall or time
       let explode = b.life <= 0 || b.pos.y <= 0.15;
       if (!explode) {
         for (const c of this.colliders) {
@@ -62,6 +64,7 @@ export class ProjectileSystem {
         this.bombs.splice(i, 1);
       }
     }
+    // zones decay
     for (let i = this.zones.length - 1; i >= 0; i--) {
       const z = this.zones[i];
       z.timeLeft -= dt;

@@ -19,14 +19,14 @@ export class CameraRig {
   constructor(scene: Scene, mats: MaterialLibrary, canvas: HTMLCanvasElement) {
     this.scene = scene; this.mats = mats;
     this.camera = new FreeCamera("cam", new Vector3(0, 2, 0), scene);
-    this.camera.minZ = 0.05; this.camera.maxZ = 200; this.camera.fov = 0.9;
+    this.camera.minZ = 0.05; this.camera.maxZ = 200; this.camera.fov = 1.0;
     this.camera.inputs.clear();
     this.yaw = Math.PI / 2;
   }
 
   toggleMode(): void {
     this.mode = this.mode === "tps" ? "fps" : "tps";
-    this.camera.fov = this.mode === "fps" ? 0.85 : 0.9;
+    this.camera.fov = this.mode === "fps" ? 0.85 : 1.0;
     if (this.mode === "tps") {
       if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
       this.viewModelWeapon = null;
@@ -73,15 +73,15 @@ export class CameraRig {
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 2.4 : 3.0;
-      const minDist = 1.6;
+      const baseDist = this.zoom ? 3.6 : 5.2;
+      const minDist = 2.2;
       const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
-      let shoulder = 0.45;
+      let shoulder = 0.5;
       let pivotY = pivot.y;
       const buildCam = (dist: number, sh: number, py: number) => {
         const p = new Vector3(pivot.x, py, pivot.z);
         const cp = p.subtract(forward.scale(dist)).add(right.scale(sh));
-        cp.y += 0.15;
+        cp.y += 0.85;
         return { p, cp };
       };
       const rayHitDist = (dir: Vector3, maxD: number) => {
@@ -140,9 +140,9 @@ export class CameraRig {
             p = r3.p; cp = r3.cp;
           } else {
             pivotY = pivot.y + 0.6;
-            const r4 = buildCam(3.0, 0.45, pivotY);
+            const r4 = buildCam(baseDist, shoulder, pivotY);
             p = r4.p; cp = r4.cp;
-            dist = 3.0;
+            dist = baseDist;
           }
         } else {
           const r5 = buildCam(dist, shoulder, pivotY);
@@ -157,7 +157,7 @@ export class CameraRig {
       if (!this.tpsPos) this.tpsPos = camPos.clone();
       this.tpsPos = Vector3.Lerp(this.tpsPos, camPos, smooth);
       this.camera.position.copyFrom(this.tpsPos);
-      const look = p.add(forward.scale(14));
+      const look = new Vector3(p.x, p.y - 0.3, p.z).add(forward.scale(12));
       if (!this.tpsLook) this.tpsLook = look.clone();
       this.tpsLook = Vector3.Lerp(this.tpsLook, look, smooth);
       this.camera.setTarget(this.tpsLook);
@@ -188,7 +188,7 @@ export class CameraRig {
     }
 
     // fov zoom
-    const targetFov = this.zoom ? 0.55 : (this.mode === "fps" ? 0.85 : 0.9);
+    const targetFov = this.zoom ? 0.6 : (this.mode === "fps" ? 0.85 : 1.0);
     this.camera.fov += (targetFov - this.camera.fov) * 0.15;
   }
 

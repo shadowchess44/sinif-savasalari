@@ -13,6 +13,7 @@
 * { box-sizing: border-box; }
 #ui { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: var(--text); }
 #ui .panel { pointer-events: auto; }
+.menu-root, .prep-root, .result-root, .settings-root { pointer-events: auto; }
 .hidden { display: none !important; }
 
 /* Menu */

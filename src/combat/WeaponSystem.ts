@@ -25,7 +25,7 @@ export class WeaponSystem {
     }
     const def = WEAPONS[wid];
     // bot damage reduction
-    const botDamageMap: Record<string, number> = { silgi: 40, cetvel: 15, kalem: 12 };
+    const botDamageMap: Record<string, number> = { silgi: 40, cetvel: 2, kalem: 12 };
     const baseDamage = (shooter.isBot && botDamageMap[wid] !== undefined) ? botDamageMap[wid] : def.damage;
     if (shooter.fireTimer > 0) return results;
     shooter.fireTimer = def.fireRate;

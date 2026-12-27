@@ -110,8 +110,8 @@ export function buildClassroom(): MapDef {
   }
 
   const spawns = {
-    team0: [{ x: -17.3, z: -10 }, { x: -17.3, z: -4 }, { x: -17.2, z: 2 }],
-    team1: [{ x: 17.2, z: -10 }, { x: 17.2, z: -4 }, { x: 17.2, z: 2 }],
+         team0: [{ x: -14.0, z: -10 }, { x: -14.0, z: -4 }, { x: -14.0, z: 2 }],
+     team1: [{ x: 14.0, z: -10 }, { x: 14.0, z: -4 }, { x: 14.0, z: 2 }],
   };
 
   return { size: 40, colliders, props, spawns, zoneCenter: { x: 3, z: -2 } };

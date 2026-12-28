@@ -19,7 +19,7 @@ export function saveQuality(q: QualityLevel): void {
 
 export function settingsFor(level: QualityLevel): QualitySettings {
   if (level === "low") {
-    return { level: "low", textureSize: 512, shadows: false, pbr: false, hardwareScalingLevel: 1.75, particles: "min" };
+    return { level: "low", textureSize: 256, shadows: false, pbr: false, hardwareScalingLevel: 2.5, particles: "min" };
   }
   if (level === "mid") {
     return { level: "mid", textureSize: 512, shadows: true, pbr: true, hardwareScalingLevel: 1.0, particles: "med" };

@@ -23,7 +23,8 @@ export class SceneManager {
   shadowCasters: Mesh[] = [];
   constructor(opts: SceneManagerOptions) {
     this.quality = opts.quality;
-    this.engine = new Engine(opts.canvas, true, { preserveDrawingBuffer: true, stencil: true, antialias: true });
+    const antialias = opts.quality.level !== "low";
+    this.engine = new Engine(opts.canvas, antialias, { preserveDrawingBuffer: true, stencil: true, antialias });
     this.engine.setHardwareScalingLevel(opts.quality.hardwareScalingLevel);
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.05, 0.07, 0.12, 1);

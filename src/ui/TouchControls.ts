@@ -67,7 +67,7 @@ export class TouchControls {
       e.preventDefault();
       const t = e.changedTouches[0];
       if (this.lastTouch) {
-        this.input.touch.lookDX += t.clientX - this.lastTouch.x;
+        this.input.touch.lookDX += this.lastTouch.x - t.clientX;
         this.input.touch.lookDY += t.clientY - this.lastTouch.y;
         this.lastTouch = { x: t.clientX, y: t.clientY };
       }

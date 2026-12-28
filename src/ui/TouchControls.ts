@@ -108,6 +108,15 @@ export class TouchControls {
     this.input.touch.moveY = (ny * cl) / max;
   }
 
+  resetTouches(): void {
+    this.joyId = null;
+    this.lastTouch = null;
+    this.input.touch.moveX = 0;
+    this.input.touch.moveY = 0;
+    this.input.touch.lookDX = 0;
+    this.input.touch.lookDY = 0;
+    this.knob.style.transform = "translate(-50%,-50%)";
+  }
   show(): void {
     const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
     if (mobile) this.root.classList.remove("hidden");

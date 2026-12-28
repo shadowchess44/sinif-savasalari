@@ -99,8 +99,46 @@ export class Game {
       }
     });
 
-    // resize
-    window.addEventListener("resize", () => this.sceneMgr.resize());
+    // resize / orientation handling (robust on mobile)
+    let resizePending = false;
+    const applyResize = () => {
+      resizePending = false;
+      // keep an orientation class on body so CSS/layout can react
+      const portrait = window.innerHeight > window.innerWidth;
+      document.body.classList.toggle("portrait", portrait);
+      document.body.classList.toggle("landscape", !portrait);
+      // defer so the browser finishes layout after rotation/address-bar changes
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          this.sceneMgr.resize();
+        });
+      });
+    };
+    const scheduleResize = () => {
+      if (resizePending) return;
+      resizePending = true;
+      setTimeout(applyResize, 80);
+    };
+    window.addEventListener("resize", scheduleResize);
+    window.addEventListener("orientationchange", () => {
+      try { this.touch.resetTouches(); } catch (e) { /* ignore */ }
+      setTimeout(scheduleResize, 120);
+      setTimeout(scheduleResize, 320);
+      setTimeout(scheduleResize, 600);
+    });
+    if (window.screen && (window.screen as any).orientation) {
+      try {
+        (window.screen as any).orientation.addEventListener("change", () => {
+          setTimeout(scheduleResize, 120);
+          setTimeout(scheduleResize, 320);
+        });
+      } catch (e) { /* ignore */ }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleResize);
+    }
+    // initial
+    scheduleResize();
 
     // start loop
     const loop = (dt: number) => this.update(dt);

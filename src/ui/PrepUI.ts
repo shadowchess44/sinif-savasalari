@@ -16,7 +16,7 @@ export class PrepUI {
       <div class="prep-card">
         <h2 class="prep-title">Hazırlık</h2>
         <div class="prep-sub">2 silah + 2 bomba seç. Süre bitince otomatik başlar.</div>
-        <div class="prep-timer" id="prepTimer">20</div>
+        <div class="prep-timer" id="prepTimer">8</div>
         <div class="prep-grid">
           <div class="prep-col">
             <h3>Silahlar (max 2)</h3>
@@ -36,7 +36,6 @@ export class PrepUI {
     `;
     parent.appendChild(this.root);
     const wl = this.root.querySelector("#weaponList") as HTMLDivElement;
-    // weapon options (exclude pecete bomb)
     const opts: WeaponId[] = ["silgi", "cetvel", "kalem", "deneme"];
     for (const id of opts) {
       const w = WEAPONS[id];

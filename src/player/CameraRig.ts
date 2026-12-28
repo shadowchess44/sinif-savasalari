@@ -15,27 +15,31 @@ export class CameraRig {
   colliders: { minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }[] = [];
   private tpsLook: Vector3 | null = null;
   private tpsPos: Vector3 | null = null;
+  private tpsYaw: number | null = null;
 
   constructor(scene: Scene, mats: MaterialLibrary, canvas: HTMLCanvasElement) {
     this.scene = scene; this.mats = mats;
     this.camera = new FreeCamera("cam", new Vector3(0, 2, 0), scene);
-    this.camera.minZ = 0.05; this.camera.maxZ = 200; this.camera.fov = 1.0;
+    this.camera.minZ = 0.05; this.camera.maxZ = 200; this.camera.fov = 0.9;
     this.camera.inputs.clear();
     this.yaw = Math.PI / 2;
   }
 
   toggleMode(): void {
     this.mode = this.mode === "tps" ? "fps" : "tps";
-    this.camera.fov = this.mode === "fps" ? 0.85 : 1.0;
+    this.camera.fov = this.mode === "fps" ? 0.85 : 0.9;
     if (this.mode === "tps") {
       if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
       this.viewModelWeapon = null;
+      this.tpsYaw = this.yaw;
+    } else {
+      this.tpsYaw = null;
     }
   }
 
   setZoom(z: boolean): void { this.zoom = z; }
   setColliders(c: any[]): void { this.colliders = c || []; }
-  resetTpsSmoothing(): void { this.tpsPos = null; this.tpsLook = null; }
+  resetTpsSmoothing(): void { this.tpsPos = null; this.tpsLook = null; this.tpsYaw = null; }
 
   addLook(dx: number, dy: number, sens: number): void {
     this.yaw -= dx * sens;
@@ -68,20 +72,28 @@ export class CameraRig {
   update(playerPos: { x: number; y: number; z: number }, dt: number): void {
     const tpsPitch = -0.08;
     const effectivePitch = this.mode === "tps" ? tpsPitch : this.pitch;
-    const forward = new Vector3(Math.sin(this.yaw) * Math.cos(effectivePitch), Math.sin(effectivePitch), Math.cos(this.yaw) * Math.cos(effectivePitch));
-    const right = new Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    if (this.mode === "tps") {
+      if (this.tpsYaw === null) this.tpsYaw = this.yaw;
+      let diff = this.yaw - this.tpsYaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.tpsYaw += diff * Math.min(1, dt * 9);
+    }
+    const camYaw = this.mode === "tps" ? (this.tpsYaw ?? this.yaw) : this.yaw;
+    const forward = new Vector3(Math.sin(camYaw) * Math.cos(effectivePitch), Math.sin(effectivePitch), Math.cos(camYaw) * Math.cos(effectivePitch));
+    const right = new Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 3.6 : 5.2;
-      const minDist = 2.2;
+      const baseDist = this.zoom ? 2.4 : 3.0;
+      const minDist = 1.6;
       const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
-      let shoulder = 0.5;
+      let shoulder = 0.45;
       let pivotY = pivot.y;
       const buildCam = (dist: number, sh: number, py: number) => {
         const p = new Vector3(pivot.x, py, pivot.z);
         const cp = p.subtract(forward.scale(dist)).add(right.scale(sh));
-        cp.y += 0.85;
+        cp.y += 0.15;
         return { p, cp };
       };
       const rayHitDist = (dir: Vector3, maxD: number) => {
@@ -89,7 +101,6 @@ export class CameraRig {
         for (const c of this.colliders) {
           let tmin = 0, tmax = maxD;
           const origin = new Vector3(pivot.x, pivot.y, pivot.z);
-          // x slab
           if (Math.abs(dir.x) < 1e-6) {
             if (origin.x < c.minX || origin.x > c.maxX) { tmin = maxD + 1; break; }
           } else {
@@ -140,9 +151,9 @@ export class CameraRig {
             p = r3.p; cp = r3.cp;
           } else {
             pivotY = pivot.y + 0.6;
-            const r4 = buildCam(baseDist, shoulder, pivotY);
+            const r4 = buildCam(3.0, 0.45, pivotY);
             p = r4.p; cp = r4.cp;
-            dist = baseDist;
+            dist = 3.0;
           }
         } else {
           const r5 = buildCam(dist, shoulder, pivotY);
@@ -157,7 +168,7 @@ export class CameraRig {
       if (!this.tpsPos) this.tpsPos = camPos.clone();
       this.tpsPos = Vector3.Lerp(this.tpsPos, camPos, smooth);
       this.camera.position.copyFrom(this.tpsPos);
-      const look = new Vector3(p.x, p.y - 0.3, p.z).add(forward.scale(12));
+      const look = p.add(forward.scale(14));
       if (!this.tpsLook) this.tpsLook = look.clone();
       this.tpsLook = Vector3.Lerp(this.tpsLook, look, smooth);
       this.camera.setTarget(this.tpsLook);
@@ -179,7 +190,6 @@ export class CameraRig {
     }
     if (this.viewModel && this.mode !== "fps") this.viewModel.setEnabled(false);
 
-    // shake decay
     if (this.shakeAmt > 0) {
       this.camera.position.x += (Math.random() - 0.5) * this.shakeAmt;
       this.camera.position.y += (Math.random() - 0.5) * this.shakeAmt;
@@ -187,8 +197,7 @@ export class CameraRig {
       if (this.shakeAmt < 0.01) this.shakeAmt = 0;
     }
 
-    // fov zoom
-    const targetFov = this.zoom ? 0.6 : (this.mode === "fps" ? 0.85 : 1.0);
+    const targetFov = this.zoom ? 0.55 : (this.mode === "fps" ? 0.85 : 0.9);
     this.camera.fov += (targetFov - this.camera.fov) * 0.15;
   }
 
@@ -211,7 +220,6 @@ function buildViewModel(scene: Scene, mats: MaterialLibrary, id: string): Transf
   return root;
 }
 
-// avoid circular import: re-export helper from CharacterModel
 import { buildWeaponMesh } from "./CharacterModel";
 function buildWeaponMeshImported(scene: Scene, mats: MaterialLibrary, id: string): TransformNode {
   return buildWeaponMesh(scene, mats, id);

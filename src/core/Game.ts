@@ -81,6 +81,7 @@ export class Game {
     this.camera.mode = "tps";
     this.sceneMgr.setupPostProcessing(this.camera.camera, this.sceneMgr.quality);
 
+    // UI
     this.menuUI = new MenuUI(uiRoot, (m) => this.startPrep(m), () => this.settings.show());
     this.prepUI = new PrepUI(uiRoot, (l) => this.beginMatch(l));
     this.hud = new HUD(uiRoot);
@@ -88,6 +89,7 @@ export class Game {
     this.touch = new TouchControls(uiRoot, this.input);
     this.settings = new SettingsUI(uiRoot, (q) => this.applyQuality(q), (v) => { this.sensitivity = v; localStorage.setItem("sinif-savasalari-sens", String(v)); }, (v) => { this.fpsEnabled = v; this.hud.setFpsEnabled(v); });
 
+    // map
     const detail = this.qualityLevel === "high" ? "high" : this.qualityLevel === "mid" ? "mid" : "low";
     this.mapDef = buildClassroom(detail as import("../world/MapDefs").MapDetail);
     this.colliders = this.mapDef.colliders;
@@ -96,9 +98,12 @@ export class Game {
     this.buildMapMeshes();
     this.buildSafeZoneVisual();
 
+    // events
     this.input.touchActive = false;
+    // detect touch
     if ("ontouchstart" in window) { this.input.touchActive = true; this.touch.show(); }
 
+    // pointer lock
     canvas.addEventListener("click", () => {
       this.audio.ensure();
       if (this.phase === "playing" || this.phase === "prep") {
@@ -106,12 +111,15 @@ export class Game {
       }
     });
 
+    // resize / orientation handling (robust on mobile)
     let resizePending = false;
     const applyResize = () => {
       resizePending = false;
+      // keep an orientation class on body so CSS/layout can react
       const portrait = window.innerHeight > window.innerWidth;
       document.body.classList.toggle("portrait", portrait);
       document.body.classList.toggle("landscape", !portrait);
+      // defer so the browser finishes layout after rotation/address-bar changes
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           this.sceneMgr.resize();
@@ -141,8 +149,10 @@ export class Game {
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", scheduleResize);
     }
+    // initial
     scheduleResize();
 
+    // start loop
     const loop = (dt: number) => this.update(dt);
     this.sceneMgr.runRenderLoop(loop);
 
@@ -162,6 +172,7 @@ export class Game {
     this.menuUI.hide();
     this.phase = "prep";
     this.prepLeft = 8;
+    // cleanup any leftover result screen
     document.querySelectorAll(".result-root").forEach((e) => e.remove());
     this.prepUI.show();
     this.touch.show();
@@ -171,10 +182,13 @@ export class Game {
     this.spread = 0;
     this.wasOutside = false;
     this.zoneSirenTimer = 0;
+    // cleanup previous
     this.cleanupActors();
+    // spawn
     const spawns = this.mapDef.spawns;
     const team0Spawns = spawns.team0;
     const team1Spawns = spawns.team1;
+    // player on team0 slot 0
     const playerModel = new CharacterModel(this.sceneMgr.scene, this.sceneMgr.materials, 0, "Sen", true);
     const playerInv = new Inventory(loadout.weapons, loadout.bombs);
     this.player = new Actor("player", "Sen", false, 0, playerModel, playerInv);
@@ -182,6 +196,7 @@ export class Game {
     this.actors.push(this.player);
 
     const teamSizes = this.mode === "1v1" ? 1 : 3;
+    // allies (team0) bots
     for (let i = 1; i < teamSizes; i++) {
       const sp = team0Spawns[i % team0Spawns.length];
       const m = new CharacterModel(this.sceneMgr.scene, this.sceneMgr.materials, 0, `Müttefik ${i}`, false);
@@ -190,6 +205,7 @@ export class Game {
       a.reset(sp, Math.PI / 2);
       this.actors.push(a);
     }
+    // enemies (team1)
     for (let i = 0; i < teamSizes; i++) {
       const sp = team1Spawns[i % team1Spawns.length];
       const m = new CharacterModel(this.sceneMgr.scene, this.sceneMgr.materials, 1, `Düşman ${i + 1}`, false);
@@ -199,6 +215,7 @@ export class Game {
       this.actors.push(a);
     }
 
+    // camera reset - force TPS
     this.camera.yaw = Math.PI / 2; this.camera.pitch = -0.05; this.camera.mode = "tps";
     this.camera.resetTpsSmoothing();
     this.prepUI.hide();
@@ -229,11 +246,14 @@ export class Game {
     const mats = this.sceneMgr.materials;
     const mf = this.mf;
     const md = this.mapDef;
+    // floor
     const floor = mf.box("floor", 40, 0.1, 40, 0, -0.05, 0, "floor");
     mats.applyScale(floor.material as any, 20, 20);
     this.sceneMgr.receiveShadows(floor);
+    // ceiling
     const ceil = mf.box("ceil", 40, 0.1, 40, 0, 6.05, 0, "wall");
     mats.applyScale(ceil.material as any, 8, 8);
+    // walls
     const wN = mf.box("wN", 42, 6, 1, 0, 3, 20.5, "wall");
     mats.applyScale(wN.material as any, 8, 2);
     const wS = mf.box("wS", 42, 6, 1, 0, 3, -20.5, "wall");
@@ -251,6 +271,7 @@ export class Game {
         frame.material && mats.applyScale(frame.material as any, 2, 1);
         const board = mf.box("bb_board_" + p.x, p.w, p.h, p.d, p.x, p.h / 2 + 0.5, p.z, "chalkboard");
         mats.applyScale(board.material as any, 2, 1);
+        // chalk tray
         const tray = mf.box("bb_tray_" + p.x, p.w * 0.9, 0.08, 0.12, p.x, 0.55, p.z - 0.08, "wood");
         continue;
       }
@@ -280,9 +301,11 @@ export class Game {
         const face = mf.box(p.kind + "_face_" + p.x, p.w, p.h, p.d, p.x, 2.4, p.z, p.kind === "poster" ? "poster" : "clock");
         continue;
       }
+      // Detailed, non-boxy props
       if (p.kind === "desk" || p.kind === "teacherdesk") {
         const top = mf.box(p.kind + "_top_" + p.x + "_" + p.z, p.w, 0.06, p.d, p.x, p.h - 0.03, p.z, kind);
         mats.applyScale(top.material as any, p.w / 2, p.d / 2);
+        // legs
         const legH = p.h - 0.06;
         for (const [lx, lz] of [[-p.w/2+0.12, -p.d/2+0.12],[p.w/2-0.12, -p.d/2+0.12],[-p.w/2+0.12, p.d/2-0.12],[p.w/2-0.12, p.d/2-0.12]]) {
           const leg = mf.cyl(p.kind + "_leg_" + p.x + "_" + p.z + "_" + lx, legH, 0.06, p.x + lx, legH/2, p.z + lz, "metal");
@@ -464,30 +487,6 @@ export class Game {
       if (Math.random() < 0.05) this.effects.slipSplash(new Vector3(this.player.pos.x, 0.1, this.player.pos.z));
     }
 
-    if (this.zoneStarted && this.player.alive) {
-      const outside = this.safeZone.isOutside(this.player.pos.x, this.player.pos.z);
-      const dx = this.player.pos.x - this.safeZone.center.x;
-      const dz = this.player.pos.z - this.safeZone.center.z;
-      const distToCenter = Math.hypot(dx, dz);
-      const nearEdge = distToCenter > this.safeZone.radius - 3;
-      if (outside || nearEdge) {
-        this.hud.vignette.style.opacity = outside ? "0.7" : "0.4";
-      } else {
-        this.hud.vignette.style.opacity = "0";
-      }
-      if (outside && !this.wasOutside) {
-        this.audio.play("siren");
-      }
-      this.wasOutside = outside;
-      if (outside) {
-        this.zoneSirenTimer -= dt;
-        if (this.zoneSirenTimer <= 0) {
-          this.zoneSirenTimer = 4;
-          this.audio.play("siren");
-        }
-      }
-    }
-
     for (const a of this.actors) {
       if (!a.alive && a.lastAttackerId && !(a as any)._deathReported) {
         (a as any)._deathReported = true;
@@ -524,6 +523,27 @@ export class Game {
     this.hud.setTop(`${alive0} - ${alive1} · ${zoneTxt} · ${Math.ceil(this.matchLimit - this.matchTime)}s`);
     this.spread = Math.max(0, this.spread - dt * 2.5);
     this.hud.setSpread(this.spread);
+    if (this.zoneStarted && this.player.alive) {
+      const outside = this.safeZone.isOutside(this.player.pos.x, this.player.pos.z);
+      const dx = this.player.pos.x - this.safeZone.center.x;
+      const dz = this.player.pos.z - this.safeZone.center.z;
+      const distToCenter = Math.hypot(dx, dz);
+      const nearEdge = distToCenter > this.safeZone.radius - 3;
+      const hpVignette = this.player.hp < 30 ? 0.6 - (this.player.hp / 30) * 0.4 : 0;
+      const zoneVignette = (outside || nearEdge) ? (outside ? 0.7 : 0.4) : 0;
+      this.hud.vignette.style.opacity = String(Math.max(hpVignette, zoneVignette));
+      if (outside && !this.wasOutside) {
+        this.audio.play("siren");
+      }
+      this.wasOutside = outside;
+      if (outside) {
+        this.zoneSirenTimer -= dt;
+        if (this.zoneSirenTimer <= 0) {
+          this.zoneSirenTimer = 4;
+          this.audio.play("siren");
+        }
+      }
+    }
     if (this.fpsEnabled) {
       const fps = dt > 0 ? 1 / dt : 60;
       this.fpsSmooth += (fps - this.fpsSmooth) * Math.min(1, dt * 4);

@@ -10,7 +10,7 @@ import type { CameraRig } from "./CameraRig";
 
 export interface ActorContext {
   colliders: { minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }[];
-  safeZone: { isOutside: (x: number, z: number) => boolean; damagePerSec: number };
+  safeZone: { isOutside: (x: number, z: number) => boolean; damagePerSec: number; center: { x: number; z: number } };
   slipZones: { x: number; z: number; radius: number }[];
 }
 
@@ -41,7 +41,6 @@ export class Actor {
   slipTimer = 0;
   lastAttackerId: string | null = null;
   lastDamageTime = 0;
-  // intent (set by controller)
   moveInput = { x: 0, z: 0 };
   wantJump = false;
   wantDash = false;
@@ -53,6 +52,7 @@ export class Actor {
   aimOrigin = { x: 0, y: 0, z: 0 };
   aimDir = { x: 0, y: 0, z: 1 };
   aimTarget = { x: 0, y: 0, z: 10 };
+  aiming = false;
   selectedWeaponOverride: string | null = null;
   botTargetId: string | null = null;
   botState: "zone" | "hunt" | "engage" | "cover" = "hunt";
@@ -81,27 +81,22 @@ export class Actor {
   step(dt: number, ctx: ActorContext, input: Input | null, camera: CameraRig | null): void {
     if (!this.alive) return;
 
-    // human control
     if (!this.isBot && input && camera) {
       this.handleHumanInput(dt, input, camera);
     }
 
-    // stun timers
     if (this.stun > 0) this.stun = Math.max(0, this.stun - dt);
     this.model.setStunned(this.stun > 0);
 
-    // slip zone effect on movement control
     const onSlip = ctx.slipZones.some((z) => {
       const dx = this.pos.x - z.x, dz = this.pos.z - z.z;
       return dx * dx + dz * dz < z.radius * z.radius;
     });
     if (onSlip) this.slipTimer = 0.3; else this.slipTimer = Math.max(0, this.slipTimer - dt);
 
-    // fire timer
     if (this.fireTimer > 0) this.fireTimer = Math.max(0, this.fireTimer - dt);
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt);
 
-    // dash
     if (this.wantDash && this.dashCd <= 0 && this.stun <= 0) {
       const dashStrength = this.inv.current === "kalem" ? 15 : 12;
       const cd = this.inv.current === "kalem" ? 0.85 : 1.5;
@@ -113,7 +108,6 @@ export class Actor {
     }
     this.wantDash = false;
 
-    // shield use
     if (this.wantShield && this.inv.has("deneme")) {
       if (this.shield.activate()) {
         this.model.setShieldVisual(true);
@@ -121,24 +115,19 @@ export class Actor {
     }
     this.wantShield = false;
 
-    // movement velocity
     let mx = this.moveInput.x, mz = this.moveInput.z;
     const moving = Math.hypot(mx, mz) > 0.01;
     if (this.stun > 0) { mx = 0; mz = 0; }
-    // slip: reduce control
     const control = this.slipTimer > 0 ? 0.25 : 1.0;
     const speed = 5.0;
     let vx = mx * speed * control;
     let vz = mz * speed * control;
-    // add dash velocity (decays)
     if (this.dashTimer > 0) {
       this.dashTimer = Math.max(0, this.dashTimer - dt);
       const k = this.dashTimer / 0.18;
       vx += this.dashVel.x * k;
       vz += this.dashVel.z * k;
     }
-    // slip momentum: keep previous velocity when control low (simple: blend)
-    // apply knockback
     const kr = this.knock.update(dt, { x: this.pos.x, y: this.pos.y, z: this.pos.z }, 0.4, ctx.colliders);
     this.pos = kr.pos;
     if (kr.bounced) {
@@ -146,13 +135,11 @@ export class Actor {
       this.model.setStunned(true);
     }
 
-    // horizontal movement integration with collision
     const nx = this.pos.x + vx * dt;
     const nz = this.pos.z + vz * dt;
     const res = resolveCircle({ x: nx, z: nz }, 0.4, ctx.colliders);
     this.pos.x = res.x; this.pos.z = res.z;
 
-    // jump
     if (this.grounded && this.wantJump && this.stun <= 0) {
       this.vy = 7.2; this.grounded = false;
     }
@@ -165,25 +152,21 @@ export class Actor {
       this.pos.y = 0;
     }
 
-    // safe zone damage
     if (ctx.safeZone.isOutside(this.pos.x, this.pos.z)) {
       const dmg = ctx.safeZone.damagePerSec * dt;
       this.applyDamage(dmg, null, { x: 0, y: 0, z: 0 }, 0);
     }
 
-    // shield update
     this.shield.update(dt);
     if (!this.shield.active && this.shield.broken) {
       this.model.setShieldVisual(false);
       this.shield.broken = false;
     }
     if (!this.shield.active && this.shield.hp <= 0) {
-      // ensure visual removed when expired
       this.model.setShieldVisual(false);
     }
     if (this.shield.active) this.model.setShieldVisual(true); else this.model.setShieldVisual(false);
 
-    // facing
     if (this.isBot) {
       this.yaw = this.aimYaw;
     } else if (camera) {
@@ -191,15 +174,13 @@ export class Actor {
       this.pitch = camera.pitch;
     }
 
-    // visual sync (body yaw is smoothed inside the model)
     this.model.parts.root.position.set(this.pos.x, this.pos.y, this.pos.z);
     const speedMag = moving ? speed : (Math.hypot(vx, vz));
-    this.model.animate(dt, speedMag, this.grounded, this.yaw);
+    this.model.animate(dt, speedMag, this.grounded, this.yaw, this.aiming);
     this.model.setWeaponVisual(this.inv.current);
   }
 
   handleHumanInput(dt: number, input: Input, camera: CameraRig): void {
-    // movement relative to camera yaw
     let fx = 0, fz = 0;
     if (input.keys.has("KeyW")) { fx += Math.sin(camera.yaw); fz += Math.cos(camera.yaw); }
     if (input.keys.has("KeyS")) { fx -= Math.sin(camera.yaw); fz -= Math.cos(camera.yaw); }
@@ -209,10 +190,8 @@ export class Actor {
     if (len > 0) { this.moveInput.x = fx / len; this.moveInput.z = fz / len; }
     else { this.moveInput.x = 0; this.moveInput.z = 0; }
 
-    // touch
     if (input.touchActive) {
       const tx = input.touch.moveX, ty = input.touch.moveY;
-      // move relative to camera
       const f = new Vector3(Math.sin(camera.yaw), 0, Math.cos(camera.yaw));
       const r = new Vector3(Math.cos(camera.yaw), 0, -Math.sin(camera.yaw));
       const mv = f.scale(-ty).add(r.scale(tx));
@@ -239,8 +218,8 @@ export class Actor {
 
     if (input.firing || input.touch.fire) this.wantFire = true; else this.wantFire = false;
     if (input.rightDown) camera.setZoom(true); else camera.setZoom(false);
+    this.aiming = input.rightDown || input.firing || input.touch.fire;
 
-    // aim from camera
     const aim = camera.getAim();
     this.aimOrigin = aim.origin;
     this.aimDir = aim.dir;
@@ -253,17 +232,12 @@ export class Actor {
     if (!this.alive) return 0;
     if (attackerId) this.lastAttackerId = attackerId;
     this.lastDamageTime = performance.now();
-    // shield absorbs
     let remaining = amount;
     if (this.shield.active) {
       remaining = this.shield.absorb(amount);
-      if (amount - remaining > 0) {
-        // shield hit, no knock? still knock
-      }
     }
     this.hp -= remaining;
     if (this.hp <= 0) { this.hp = 0; this.alive = false; }
-    // knockback
     if (knockback > 0 && remaining > 0) {
       const len = Math.hypot(dir.x, dir.z) || 1;
       this.knock.impulse(dir.x / len, 0.35, dir.z / len, knockback);

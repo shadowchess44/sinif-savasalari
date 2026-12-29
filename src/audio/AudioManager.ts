@@ -1,4 +1,4 @@
-export type SoundName = "shoot" | "hit" | "headshot" | "death" | "step" | "zone" | "bomb" | "pickup" | "menu" | "kill";
+export type SoundName = "shoot" | "hit" | "headshot" | "death" | "step" | "zone" | "siren" | "bomb" | "pickup" | "menu" | "kill";
 
 export class AudioManager {
   private ctx: AudioContext | null = null;
@@ -98,6 +98,10 @@ export class AudioManager {
       case "zone":
         this.tone(560, 0.14, "square", 0.13, 0);
         this.tone(880, 0.14, "square", 0.11, 0, 0.16);
+        break;
+      case "siren":
+        this.tone(440, 0.2, "sawtooth", 0.12, 220);
+        this.tone(660, 0.2, "sawtooth", 0.1, 220, 0.22);
         break;
       case "bomb":
         this.noise(0.28, 0.2, 900, 0.5);

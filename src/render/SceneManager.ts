@@ -1,7 +1,7 @@
 import {
   Engine, Scene, Vector3, Color4, HemisphericLight, DirectionalLight,
   ShadowGenerator, MeshBuilder, Mesh, TransformNode, StandardMaterial, Color3,
-  DynamicTexture, Texture, Camera,
+  ParticleSystem, DynamicTexture, Camera,
 } from "@babylonjs/core";
 import { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline";
 import { MaterialLibrary } from "./PBRMaterials";
@@ -46,6 +46,7 @@ export class SceneManager {
     this.dirLight.position = new Vector3(24, 34, -12);
 
     this.createSkyDome();
+    this.createAmbientDust();
 
     if (opts.quality.shadows) {
       const sg = new ShadowGenerator(opts.quality.level === "high" ? 2048 : 1024, this.dirLight);
@@ -105,6 +106,35 @@ export class SceneManager {
     sky.infiniteDistance = true;
     sky.isPickable = false;
     sky.renderingGroupId = 0;
+  }
+
+  private createAmbientDust(): void {
+    if (this.quality.level === "low") return;
+    const count = this.quality.level === "high" ? 60 : 30;
+    const ps = new ParticleSystem("ambientDust", count * 2, this.scene);
+    const tex = new DynamicTexture("dustTex", { width: 32, height: 32 }, this.scene, true);
+    const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+    const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 32);
+    tex.update(true);
+    ps.particleTexture = tex;
+    ps.emitter = new Vector3(0, 2.5, 0);
+    ps.minEmitBox = new Vector3(-18, -1.5, -18);
+    ps.maxEmitBox = new Vector3(18, 2.5, 18);
+    ps.color1 = new Color4(1, 1, 0.95, 0.18);
+    ps.color2 = new Color4(0.95, 0.98, 1, 0.12);
+    ps.colorDead = new Color4(1, 1, 1, 0);
+    ps.minSize = 0.015; ps.maxSize = 0.045;
+    ps.minLifeTime = 6; ps.maxLifeTime = 12;
+    ps.emitRate = count / 2;
+    ps.gravity = new Vector3(0, 0.02, 0);
+    ps.direction1 = new Vector3(-0.2, 0.15, -0.2);
+    ps.direction2 = new Vector3(0.2, 0.4, 0.2);
+    ps.minEmitPower = 0.05; ps.maxEmitPower = 0.2;
+    ps.updateSpeed = 0.016;
+    ps.start();
   }
 
   applyQuality(q: QualitySettings): void {

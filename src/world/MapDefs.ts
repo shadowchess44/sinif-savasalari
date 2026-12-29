@@ -20,7 +20,9 @@ function solid(minX: number, maxX: number, minZ: number, maxZ: number, maxY = 3,
   return { minX, maxX, minZ, maxZ, minY, maxY };
 }
 
-export function buildClassroom(): MapDef {
+export type MapDetail = "low" | "mid" | "high";
+
+export function buildClassroom(detail: MapDetail = "high"): MapDef {
   const props: PropDef[] = [];
   const colliders: Collider[] = [];
 
@@ -56,9 +58,13 @@ export function buildClassroom(): MapDef {
   props.push({ kind: "bookcase", x: 13.5, z: 18.2, w: 2.6, d: 0.7, h: 2.2 });
   colliders.push(solid(12.2, 14.8, 17.85, 18.55, 2.2));
 
-  // Student desks: 4 columns x 4 rows
-  const cols = [-13.0, -9.4, -5.8, -2.2];
-  const rows = [8.0, 4.0, 0.0, -4.0];
+  // Student desks: tiered by detail
+  const allCols = [-13.0, -9.4, -5.8, -2.2];
+  const allRows = [8.0, 4.0, 0.0, -4.0];
+  const nCols = detail === "low" ? 2 : detail === "mid" ? 3 : 4;
+  const nRows = detail === "low" ? 2 : detail === "mid" ? 3 : 4;
+  const cols = allCols.slice(0, nCols);
+  const rows = allRows.slice(0, nRows);
   for (const cz of rows) {
     for (const cx of cols) {
       props.push({ kind: "desk", x: cx, z: cz, w: 1.5, d: 0.72, h: 0.76 });
@@ -68,44 +74,55 @@ export function buildClassroom(): MapDef {
     }
   }
 
-  // Lockers along back wall
+  // Lockers along back wall (tiered)
   let lx = -15.0;
+  const lockerStep = detail === "low" ? 5.4 : detail === "mid" ? 3.6 : 2.7;
   while (lx <= 2.0) {
     props.push({ kind: "locker", x: lx, z: -19.35, w: 2.4, d: 0.7, h: 2.1 });
     colliders.push(solid(lx - 1.2, lx + 1.2, -19.7, -19.0, 2.1));
-    lx += 2.7;
+    lx += lockerStep;
   }
 
-  // Right-side cabinets
-  props.push({ kind: "cabinet", x: 11.5, z: 5.5, w: 1.8, d: 1.8, h: 1.7 });
-  props.push({ kind: "cabinet", x: 11.5, z: -8.0, w: 1.8, d: 1.8, h: 1.7 });
-  colliders.push(solid(10.6, 12.4, 4.6, 6.4, 1.7));
-  colliders.push(solid(10.6, 12.4, -8.9, -7.1, 1.7));
+  // Right-side cabinets (mid+)
+  if (detail !== "low") {
+    props.push({ kind: "cabinet", x: 11.5, z: 5.5, w: 1.8, d: 1.8, h: 1.7 });
+    props.push({ kind: "cabinet", x: 11.5, z: -8.0, w: 1.8, d: 1.8, h: 1.7 });
+    colliders.push(solid(10.6, 12.4, 4.6, 6.4, 1.7));
+    colliders.push(solid(10.6, 12.4, -8.9, -7.1, 1.7));
+  }
 
-  // Bookshelf left-rear (near team0 lane, far back)
-  props.push({ kind: "bookcase", x: -16.5, z: 13.5, w: 1.0, d: 3.0, h: 1.9 });
-  colliders.push(solid(-17.0, -16.0, 12.0, 15.0, 1.9));
+  // Bookshelf left-rear (mid+)
+  if (detail !== "low") {
+    props.push({ kind: "bookcase", x: -16.5, z: 13.5, w: 1.0, d: 3.0, h: 1.9 });
+    colliders.push(solid(-17.0, -16.0, 12.0, 15.0, 1.9));
+  }
 
-  // Table right-rear
-  props.push({ kind: "desk", x: 16.5, z: -15.5, w: 1.9, d: 1.0, h: 0.8 });
-  colliders.push(solid(15.55, 17.45, -16.0, -15.0, 0.8));
+  // Table right-rear (mid+)
+  if (detail !== "low") {
+    props.push({ kind: "desk", x: 16.5, z: -15.5, w: 1.9, d: 1.0, h: 0.8 });
+    colliders.push(solid(15.55, 17.45, -16.0, -15.0, 0.8));
+  }
 
   // Door on back wall (visual)
   props.push({ kind: "door", x: -16.0, z: -20.42, w: 1.15, d: 0.1, h: 2.25 });
 
-  // Wall clock + posters (visual)
-  props.push({ kind: "clock", x: 6.0, z: 19.82, w: 0.7, d: 0.05, h: 0.7 });
-  props.push({ kind: "poster", x: -14.0, z: 19.82, w: 1.2, d: 0.05, h: 1.6 });
-  props.push({ kind: "poster", x: 14.0, z: 19.82, w: 1.2, d: 0.05, h: 1.6 });
-
-  // Ceiling lights
-  for (let i = -12; i <= 12; i += 8) {
-    props.push({ kind: "light", x: i, z: -2, w: 1.6, d: 0.3, h: 0.12 });
-    props.push({ kind: "light", x: i, z: 9, w: 1.6, d: 0.3, h: 0.12 });
+  // Wall clock + posters (mid+)
+  if (detail !== "low") {
+    props.push({ kind: "clock", x: 6.0, z: 19.82, w: 0.7, d: 0.05, h: 0.7 });
+    props.push({ kind: "poster", x: -14.0, z: 19.82, w: 1.2, d: 0.05, h: 1.6 });
+    props.push({ kind: "poster", x: 14.0, z: 19.82, w: 1.2, d: 0.05, h: 1.6 });
   }
 
-  // Windows (left wall)
-  for (let i = -12; i <= 12; i += 8) {
+  // Ceiling lights (tiered)
+  const lightStep = detail === "low" ? 16 : 8;
+  for (let i = -12; i <= 12; i += lightStep) {
+    props.push({ kind: "light", x: i, z: -2, w: 1.6, d: 0.3, h: 0.12 });
+    if (detail !== "low") props.push({ kind: "light", x: i, z: 9, w: 1.6, d: 0.3, h: 0.12 });
+  }
+
+  // Windows (left wall, tiered)
+  const winStep = detail === "low" ? 16 : 8;
+  for (let i = -12; i <= 12; i += winStep) {
     props.push({ kind: "window", x: -20.4, z: i, w: 0.1, d: 2.4, h: 2.2 });
   }
 

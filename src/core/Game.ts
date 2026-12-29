@@ -83,7 +83,8 @@ export class Game {
     this.settings = new SettingsUI(uiRoot, (q) => this.applyQuality(q), (v) => { this.sensitivity = v; localStorage.setItem("sinif-savasalari-sens", String(v)); });
 
     // map
-    this.mapDef = buildClassroom();
+    const detail = this.qualityLevel === "high" ? "high" : this.qualityLevel === "mid" ? "mid" : "low";
+    this.mapDef = buildClassroom(detail as import("../world/MapDefs").MapDetail);
     this.colliders = this.mapDef.colliders;
     this.projectiles.setColliders(this.colliders);
     this.camera.setColliders(this.colliders);

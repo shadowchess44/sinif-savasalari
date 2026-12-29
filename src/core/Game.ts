@@ -17,6 +17,7 @@ import { MenuUI } from "../ui/MenuUI";
 import { PrepUI } from "../ui/PrepUI";
 import { HUD } from "../ui/HUD";
 import { TouchControls } from "../ui/TouchControls";
+import { AudioManager } from "../audio/AudioManager";
 import { SettingsUI } from "../ui/SettingsUI";
 import { MeshFactory } from "../render/MeshFactory";
 import type { GameMode, QualityLevel } from "../models/types";
@@ -56,6 +57,7 @@ export class Game {
   private lastDt = 0;
   zoneCenter = { x: 3, z: -2 };
   sensitivity = 1;
+  audio = new AudioManager();
 
   constructor(canvas: HTMLCanvasElement, uiRoot: HTMLElement) {
     this.canvas = canvas; this.uiRoot = uiRoot;
@@ -94,6 +96,7 @@ export class Game {
 
     // pointer lock
     canvas.addEventListener("click", () => {
+      this.audio.ensure();
       if (this.phase === "playing" || this.phase === "prep") {
         this.input.requestLock(canvas);
       }
@@ -395,6 +398,7 @@ export class Game {
     // safe zone starts after 12s
     if (!this.zoneStarted && this.matchTime > 12) {
       this.zoneStarted = true;
+      this.audio.play("zone");
     }
     if (this.zoneStarted) {
       this.safeZone.update(dt);
@@ -426,6 +430,7 @@ export class Game {
         this.projectiles.throwBomb(a.id, aim.origin, aim.dir);
         a.inv.bombs = Math.max(0, a.inv.bombs - 1);
         a.wantBomb = false;
+        if (a === this.player) this.audio.play("bomb");
       }
       a.step(dt, ctx as any, this.input, a === this.player ? this.camera : null);
     }
@@ -436,6 +441,9 @@ export class Game {
       if (!a.wantFire) continue;
       if (a.fireTimer > 0) continue;
       a.model.playRecoil();
+      const mz = a.model.muzzleWorldPos();
+      this.effects.muzzleFlash(new Vector3(mz.x, mz.y, mz.z));
+      if (a === this.player) { this.audio.ensure(); this.audio.play("shoot"); this.camera.shake(0.05); }
       const aimOrigin = a.isBot ? a.aimOrigin : this.player.aimOrigin;
       const aimDir = a.isBot ? a.aimDir : this.player.aimDir;
       const res = this.weapons.fire(a, this.actors, ctx as any, aimOrigin, aimDir, (from: any, to: any, color: string) => {
@@ -451,14 +459,20 @@ export class Game {
         if (r.hit && a === this.player) {
           this.hud.hitmarker();
           this.effects.sparks(new Vector3(r.point!.x, r.point!.y, r.point!.z), r.headshot ? "#ffd23f" : "#ffffff");
+          this.audio.play(r.headshot ? "headshot" : "hit");
+          this.camera.shake(r.headshot ? 0.12 : 0.08);
           if (r.killedId) {
             this.hud.addKill(`Sen → ${this.actorName(r.killedId)}`);
             this.effects.deathBurst(new Vector3(r.point!.x, r.point!.y, r.point!.z), "#ff4d4d");
+            this.audio.play("death");
+            this.camera.shake(0.2);
           }
         }
         if (r.hit && a !== this.player && r.killedId === this.player.id) {
           this.hud.addKill(`${a.name} → Sen`);
           this.effects.deathBurst(new Vector3(this.player.pos.x, this.player.pos.y + 1, this.player.pos.z), "#ff4d4d");
+          this.audio.play("death");
+          this.camera.shake(0.22);
         }
       }
       a.wantFire = false;
@@ -489,6 +503,10 @@ export class Game {
       }
     }
 
+    // footstep sound
+    if (this.player.alive && (Math.abs(this.player.moveInput.x) + Math.abs(this.player.moveInput.z)) > 0.1) {
+      this.audio.play("step");
+    }
     // mouse look
     this.camera.addLook(this.input.mouseDX, this.input.mouseDY, this.sensitivity);
     if (this.input.touchActive) {

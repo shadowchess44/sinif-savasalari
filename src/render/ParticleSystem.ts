@@ -25,6 +25,31 @@ export class Effects {
 
   setQuality(q: QualitySettings): void { this.q = q; }
 
+  muzzleFlash(pos: Vector3, color = "#ffe08a"): void {
+    if (this.q.particles === "min") return;
+    const count = this.q.particles === "med" ? 6 : 12;
+    const ps = new ParticleSystem("muzzle", Math.max(8, count * 2), this.scene);
+    ps.particleTexture = this.blobTex;
+    ps.emitter = pos.clone();
+    ps.minEmitBox = new Vector3(-0.05, -0.05, -0.05);
+    ps.maxEmitBox = new Vector3(0.05, 0.05, 0.05);
+    const c = Color4.FromHexString(color + "ff");
+    ps.color1 = c;
+    ps.color2 = new Color4(1, 0.95, 0.7, 0.8);
+    ps.colorDead = new Color4(0, 0, 0, 0);
+    ps.minSize = 0.04; ps.maxSize = 0.12;
+    ps.minLifeTime = 0.05; ps.maxLifeTime = 0.12;
+    ps.emitRate = 0;
+    ps.manualEmitCount = count;
+    ps.gravity = new Vector3(0, 0, 0);
+    ps.direction1 = new Vector3(-0.6, -0.2, -0.6);
+    ps.direction2 = new Vector3(0.6, 0.6, 0.6);
+    ps.minEmitPower = 1; ps.maxEmitPower = 3;
+    ps.updateSpeed = 0.016;
+    ps.start();
+    setTimeout(() => { ps.stop(); setTimeout(() => ps.dispose(), 300); }, 60);
+  }
+
   sparks(pos: Vector3, color: string, count = 12): void {
     if (this.q.particles === "min") count = 3;
     if (this.q.particles === "med") count = Math.min(count, 8);

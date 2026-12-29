@@ -330,20 +330,20 @@ export class CharacterModel {
     const moving = speed > 0.3;
     this.breathTime += dt;
     if (moving) {
-      this.walkPhase += dt * Math.min(speed, 6) * 1.9;
+      this.walkPhase += dt * Math.min(speed, 6) * 1.5;
       const s = Math.sin(this.walkPhase);
       const c = Math.cos(this.walkPhase);
-      p.leftHip.rotation.x = s * 0.62;
-      p.rightHip.rotation.x = -s * 0.62;
-      p.leftKnee.rotation.x = Math.max(0, -s) * 0.75;
-      p.rightKnee.rotation.x = Math.max(0, s) * 0.75;
-      p.leftShoulder.rotation.x = -s * 0.42;
-      p.rightShoulder.rotation.x = s * 0.42 + (this.currentWeapon ? -0.3 : 0);
-      p.leftElbow.rotation.x = (this.currentWeapon ? 0.2 : 0) + Math.max(0, s) * 0.25;
-      p.rightElbow.rotation.x = (this.currentWeapon ? 0.15 : 0) - Math.max(0, -s) * 0.2;
-      p.upperBody.position.y = 0.95 + Math.abs(s) * 0.045;
-      p.bodyRoot.position.y = Math.abs(s) * 0.03;
-      p.bodyRoot.rotation.z = s * 0.025;
+      p.leftHip.rotation.x = s * 0.45;
+      p.rightHip.rotation.x = -s * 0.45;
+      p.leftKnee.rotation.x = Math.max(0, -s) * 0.5;
+      p.rightKnee.rotation.x = Math.max(0, s) * 0.5;
+      p.leftShoulder.rotation.x = -s * 0.35;
+      p.rightShoulder.rotation.x = s * 0.35 + (this.currentWeapon ? -0.3 : 0);
+      p.leftElbow.rotation.x = (this.currentWeapon ? 0.2 : 0) + Math.max(0, s) * 0.2;
+      p.rightElbow.rotation.x = (this.currentWeapon ? 0.15 : 0) - Math.max(0, -s) * 0.16;
+      p.upperBody.position.y = 0.95 + Math.abs(s) * 0.035;
+      p.bodyRoot.position.y = Math.abs(s) * 0.025;
+      p.bodyRoot.rotation.z = s * 0.02;
     } else {
       p.leftHip.rotation.x *= 0.78;
       p.rightHip.rotation.x *= 0.78;

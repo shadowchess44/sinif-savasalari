@@ -17,11 +17,11 @@ export class TouchControls {
     this.root.innerHTML = `
       <div class="joystick" id="joy"><div class="knob" id="knob"></div></div>
       <div class="look-area" id="look"></div>
-      <button class="touch-btn primary" style="bottom:24px;right:24px" id="fireBtn">ATEŞ</button>
-      <button class="touch-btn small" style="bottom:100px;right:24px" id="jumpBtn">Zıpla</button>
-      <button class="touch-btn small" style="bottom:100px;right:92px" id="dashBtn">Atıl</button>
-      <button class="touch-btn small" style="bottom:168px;right:24px" id="bombBtn">Peçete</button>
-      <button class="touch-btn small" style="bottom:168px;right:92px" id="shieldBtn">Kalkan</button>
+      <button class="touch-btn primary" style="bottom:28px;right:24px;width:84px;height:84px" id="fireBtn">ATEŞ</button>
+      <button class="touch-btn small" style="bottom:128px;right:24px" id="jumpBtn">Zıpla</button>
+      <button class="touch-btn small" style="bottom:128px;right:84px" id="dashBtn">Atıl</button>
+      <button class="touch-btn small" style="bottom:188px;right:24px" id="bombBtn">Peçete</button>
+      <button class="touch-btn small" style="bottom:188px;right:84px" id="shieldBtn">Kalkan</button>
       <button class="touch-btn small" style="top:16px;right:16px" id="camBtn">Kamera</button>
       <button class="touch-btn small" style="top:16px;right:72px" id="w1Btn">1</button>
       <button class="touch-btn small" style="top:16px;right:128px" id="w2Btn">2</button>
@@ -31,7 +31,6 @@ export class TouchControls {
     this.knob = this.root.querySelector("#knob") as HTMLDivElement;
     this.lookArea = this.root.querySelector("#look") as HTMLDivElement;
 
-    // joystick
     this.joystick.addEventListener("touchstart", (e) => {
       e.preventDefault();
       const t = e.changedTouches[0];
@@ -57,7 +56,6 @@ export class TouchControls {
     this.joystick.addEventListener("touchend", endJoy);
     this.joystick.addEventListener("touchcancel", endJoy);
 
-    // look area
     this.lookArea.addEventListener("touchstart", (e) => {
       e.preventDefault();
       const t = e.changedTouches[0];
@@ -81,7 +79,6 @@ export class TouchControls {
       el.addEventListener("touchstart", (e) => { e.preventDefault(); fn(); }, { passive: false });
     };
     bind("#fireBtn", () => { this.input.touch.fire = true; });
-    // fire is held: set false on end
     const fireEl = this.root.querySelector("#fireBtn") as HTMLButtonElement;
     fireEl.addEventListener("touchend", () => { this.input.touch.fire = false; });
     fireEl.addEventListener("touchcancel", () => { this.input.touch.fire = false; });

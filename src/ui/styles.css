@@ -24,6 +24,7 @@
 .menu-root, .prep-root, .result-root, .settings-root { pointer-events: auto; }
 .hidden { display: none !important; }
 
+/* Menu */
 .menu-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background:
@@ -104,6 +105,7 @@
   background: rgba(0,0,0,0.18);
 }
 
+/* Prep */
 .prep-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, rgba(23,30,34,0.55), rgba(23,30,34,0.88));
@@ -116,6 +118,7 @@
 }
 .prep-title { font-family: "Patrick Hand", cursive; font-size: 30px; margin: 0 0 4px; color: var(--chalk); }
 .prep-sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
 .prep-timer {
   font-family: "Patrick Hand", cursive; font-size: 46px; font-weight: 400;
   color: var(--accent); text-align: center; margin: 6px 0 14px;
@@ -155,11 +158,12 @@
 .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 
+/* HUD */
 .hud { position: absolute; inset: 0; pointer-events: none; }
 .hud-top { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
 .hud-pill {
   background: rgba(23,30,34,0.78); border: 1px solid var(--line); border-radius: 999px;
-  padding: 8px 20px; font-size: 13px; font-weight: 900; backdrop-filter: blur(8px);
+  padding: 8px 20px; font-size: 14px; font-weight: 900; backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px rgba(0,0,0,0.3), 0 0 14px rgba(156,176,128,0.18);
   letter-spacing: 0.6px;
 }
@@ -202,8 +206,8 @@
 .hint { color: var(--muted); font-size: 10px; margin-top: 6px; line-height: 1.4; font-weight: 600; }
 .killfeed { position: absolute; top: 62px; right: 16px; width: 270px; pointer-events: none; }
 .killfeed .entry {
-  background: rgba(23,30,34,0.72); border: 1px solid var(--line); border-radius: 10px;
-  padding: 5px 10px; margin-bottom: 5px; font-size: 11px; font-weight: 700;
+  background: rgba(23,30,34,0.78); border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px 12px; margin-bottom: 5px; font-size: 12px; font-weight: 800;
   animation: feedIn .2s ease-out, fadeOut 4s forwards;
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
@@ -224,6 +228,7 @@
 .hitmarker::before { left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
 .hitmarker::after { top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
 
+/* Touch */
 .touch-controls { position: absolute; inset: 0; pointer-events: none; }
 .joystick {
   position: absolute; bottom: 24px; left: 20px; width: 118px; height: 118px; border-radius: 50%;
@@ -255,29 +260,75 @@
 .touch-btn.primary { background: linear-gradient(180deg, rgba(255,122,106,0.85), rgba(255,91,77,0.85)); border-color: rgba(255,122,106,0.6); }
 .touch-btn.small { width: 50px; height: 50px; font-size: 9px; }
 
+/* Result */
 .result-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: rgba(23,30,34,0.88); backdrop-filter: blur(8px);
+  background:
+    radial-gradient(1200px 700px at 15% 10%, rgba(97,135,100,0.25), transparent 60%),
+    radial-gradient(900px 600px at 85% 90%, rgba(156,176,128,0.18), transparent 60%),
+    linear-gradient(160deg, #1a2428 0%, #273338 45%, #1a2428 100%);
+  backdrop-filter: blur(6px); overflow: hidden;
+}
+.result-root::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(242,239,230,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242,239,230,0.04) 1px, transparent 1px);
+  background-size: 36px 36px; opacity: 0.6;
 }
 .result-card {
-  width: min(480px, 92vw); padding: 34px; border-radius: 26px;
-  background: linear-gradient(180deg, rgba(39,51,56,0.98), rgba(30,40,45,0.98));
+  position: relative; width: min(480px, 92vw); padding: 34px 30px 28px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(43,87,72,0.92), rgba(39,51,56,0.96));
   border: 1px solid var(--line); text-align: center;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(242,239,230,0.08);
+  backdrop-filter: blur(10px);
 }
-.result-title { font-family: "Patrick Hand", cursive; font-size: 44px; margin: 0 0 8px; }
-.result-title.win { color: var(--green); text-shadow: 0 0 18px rgba(56,224,138,0.4); }
-.result-title.lose { color: var(--red); text-shadow: 0 0 18px rgba(255,91,77,0.4); }
+.result-card::before {
+  content: ""; position: absolute; top: -16px; left: 30px; width: 130px; height: 28px;
+  background: var(--accent); transform: rotate(-4deg); border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35); opacity: 0.9;
+}
+.result-card::after {
+  content: "MAÇ SONU"; position: absolute; top: -10px; left: 44px;
+  font-family: "Patrick Hand", cursive; font-size: 15px; color: #1a2428;
+  transform: rotate(-4deg); pointer-events: none;
+}
+.result-title { font-family: "Patrick Hand", cursive; font-size: 46px; margin: 0 0 8px; letter-spacing: 1px; }
+.result-title.win { color: var(--green); text-shadow: 0 0 22px rgba(56,224,138,0.45); }
+.result-title.lose { color: var(--red); text-shadow: 0 0 22px rgba(255,91,77,0.45); }
 .result-stats { color: var(--muted); font-size: 14px; margin: 16px 0 20px; line-height: 1.8; font-weight: 600; }
 
+/* Settings */
 .settings-root {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: rgba(23,30,34,0.88);
+  background:
+    radial-gradient(1200px 700px at 15% 10%, rgba(97,135,100,0.25), transparent 60%),
+    radial-gradient(900px 600px at 85% 90%, rgba(156,176,128,0.18), transparent 60%),
+    linear-gradient(160deg, #1a2428 0%, #273338 45%, #1a2428 100%);
+  backdrop-filter: blur(6px); overflow: hidden;
+}
+.settings-root::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(242,239,230,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242,239,230,0.04) 1px, transparent 1px);
+  background-size: 36px 36px; opacity: 0.6;
 }
 .settings-card {
-  width: min(460px, 92vw); padding: 26px; border-radius: 24px;
-  background: linear-gradient(180deg, rgba(39,51,56,0.98), rgba(30,40,45,0.98));
-  border: 1px solid var(--line); box-shadow: var(--shadow);
+  position: relative; width: min(460px, 92vw); padding: 28px 26px 24px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(43,87,72,0.92), rgba(39,51,56,0.96));
+  border: 1px solid var(--line); box-shadow: var(--shadow), inset 0 1px 0 rgba(242,239,230,0.08);
+  backdrop-filter: blur(10px);
+}
+.settings-card::before {
+  content: ""; position: absolute; top: -16px; left: 26px; width: 120px; height: 28px;
+  background: var(--accent); transform: rotate(-4deg); border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35); opacity: 0.9;
+}
+.settings-card::after {
+  content: "AYARLAR"; position: absolute; top: -10px; left: 40px;
+  font-family: "Patrick Hand", cursive; font-size: 15px; color: #1a2428;
+  transform: rotate(-4deg); pointer-events: none;
 }
 .settings-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 700; }
 .quality-btns { display: flex; gap: 6px; }
@@ -289,6 +340,7 @@
 .qbtn.active { background: linear-gradient(180deg, var(--accent), var(--accent2)); color: #1a2428; border-color: var(--accent); }
 .qbtn:hover { filter: brightness(1.1); }
 
+/* toast */
 .toast {
   position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
   background: rgba(23,30,34,0.9); border: 1px solid var(--accent); color: var(--text);
@@ -311,10 +363,12 @@
   .joystick { opacity: 0.65; }
 }
 
+/* portrait phones: shrink touch clusters to avoid overlap */
 body.portrait .touch-controls .touch-btn { opacity: 0.6; }
 body.portrait .look-area { width: 50%; }
 body.portrait .hud-top { top: 8px; gap: 6px; }
 body.portrait .hud-pill { padding: 6px 12px; font-size: 11px; }
 
+/* landscape phones: keep HUD compact */
 body.landscape .hud-left { width: 190px; }
 body.landscape .hud-right { width: 120px; }

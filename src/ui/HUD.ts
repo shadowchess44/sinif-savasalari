@@ -3,6 +3,8 @@ export class HUD {
   hpBar: HTMLDivElement; hpText: HTMLSpanElement;
   shBar: HTMLDivElement; shWrap: HTMLDivElement;
   crosshair: HTMLDivElement;
+  fpsEl: HTMLDivElement;
+  fpsEnabled = false;
   killfeed: HTMLDivElement;
   vignette: HTMLDivElement;
   hitmarkerEl: HTMLDivElement;
@@ -29,6 +31,7 @@ export class HUD {
         <div class="crosshair"><div class="dot"></div></div>
         <div class="hitmarker" id="hitmarker"></div>
       </div>
+      <div class="fps-counter hidden" id="fpsCounter">-- FPS</div>
       <div class="damage-vignette" id="vignette"></div>
       <div class="hud-bottom" id="slots"></div>
       <div class="hud-right">
@@ -43,6 +46,7 @@ export class HUD {
     this.shBar = this.root.querySelector("#shBar") as HTMLDivElement;
     this.shWrap = this.root.querySelector("#shWrap") as HTMLDivElement;
     this.crosshair = this.root.querySelector(".crosshair") as HTMLDivElement;
+    this.fpsEl = this.root.querySelector("#fpsCounter") as HTMLDivElement;
     this.killfeed = this.root.querySelector("#killfeed") as HTMLDivElement;
     this.vignette = this.root.querySelector("#vignette") as HTMLDivElement;
     this.hitmarkerEl = this.root.querySelector("#hitmarker") as HTMLDivElement;
@@ -58,7 +62,6 @@ export class HUD {
       slots.appendChild(s);
       this.slots.push(s);
     }
-    // bomb slot
     const bs = document.createElement("div");
     bs.className = "slot";
     bs.innerHTML = `<span class="num">Q</span><div class="icon" data-icon="bomb"></div><span>Bomba</span>`;
@@ -105,7 +108,6 @@ export class HUD {
       if (id) { icon.style.background = "transparent"; icon.innerHTML = icons[id] || "?"; label.textContent = names[id] || id; }
       else { icon.style.background = "#333"; icon.innerHTML = "-"; label.textContent = "-"; }
     }
-    // bomb slot icon
     const bombSlot = this.slots[2];
     if (bombSlot) {
       const bi = bombSlot.querySelector(".icon") as HTMLDivElement;
@@ -120,6 +122,19 @@ export class HUD {
     this.killfeed.prepend(e);
     while (this.killfeed.children.length > 5) this.killfeed.removeChild(this.killfeed.lastChild!);
     setTimeout(() => e.remove(), 4200);
+  }
+
+  setFpsEnabled(v: boolean): void {
+    this.fpsEnabled = v;
+    if (v) this.fpsEl.classList.remove("hidden"); else this.fpsEl.classList.add("hidden");
+  }
+  setFps(n: number): void {
+    if (!this.fpsEnabled) return;
+    this.fpsEl.textContent = Math.round(n) + " FPS";
+  }
+  setSpread(amount: number): void {
+    const s = 1 + Math.max(0, Math.min(1, amount)) * 0.7;
+    this.crosshair.style.transform = `scale(${s})`;
   }
 
   hitmarker(): void {

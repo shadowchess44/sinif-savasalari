@@ -118,9 +118,16 @@ export class TouchControls {
     this.knob.style.transform = "translate(-50%,-50%)";
   }
   show(): void {
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0) || window.matchMedia("(pointer: coarse)").matches;
-    if (mobile) this.root.classList.remove("hidden");
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (navigator.maxTouchPoints > 0)
+      || window.matchMedia("(pointer: coarse)").matches
+      || window.matchMedia("(hover: none)").matches
+      || ("ontouchstart" in window);
+    if (mobile) {
+      this.root.classList.remove("hidden");
+      this.input.touchActive = true;
+    }
   }
-  hide(): void { this.root.classList.add("hidden"); }
+  hide(): void { this.root.classList.add("hidden"); this.input.touchActive = false; }
   dispose(): void { this.root.remove(); }
 }

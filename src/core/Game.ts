@@ -434,7 +434,7 @@ export class Game {
       if (a.fireTimer > 0) continue;
       a.model.playRecoil();
       const mz = a.model.muzzleWorldPos();
-      this.effects.muzzleFlash(new Vector3(mz.x, mz.y, mz.z));
+      if (!this.input.touchActive) this.effects.muzzleFlash(new Vector3(mz.x, mz.y, mz.z));
       if (a === this.player) { this.audio.ensure(); this.audio.play("shoot"); this.camera.shake(0.05); this.spread = 1; this.player.shotsFired++; }
       const aimOrigin = a.isBot ? a.aimOrigin : this.player.aimOrigin;
       const aimDir = a.isBot ? a.aimDir : this.player.aimDir;
@@ -450,7 +450,7 @@ export class Game {
           this.player.hits++;
           if (r.headshot) this.player.headshots++;
           this.hud.hitmarker();
-          this.effects.sparks(new Vector3(r.point!.x, r.point!.y, r.point!.z), r.headshot ? "#ffd23f" : "#ffffff");
+          if (!this.input.touchActive) this.effects.sparks(new Vector3(r.point!.x, r.point!.y, r.point!.z), r.headshot ? "#ffd23f" : "#ffffff");
           this.audio.play(r.headshot ? "headshot" : "hit");
           this.camera.shake(r.headshot ? 0.12 : 0.08);
           if (r.killedId) {

@@ -295,7 +295,10 @@
 .result-title { font-family: "Patrick Hand", cursive; font-size: 46px; margin: 0 0 8px; letter-spacing: 1px; }
 .result-title.win { color: var(--green); text-shadow: 0 0 22px rgba(56,224,138,0.45); }
 .result-title.lose { color: var(--red); text-shadow: 0 0 22px rgba(255,91,77,0.45); }
-.result-stats { color: var(--muted); font-size: 14px; margin: 16px 0 20px; line-height: 1.8; font-weight: 600; }
+.result-stats { color: var(--muted); font-size: 14px; margin: 16px 0 20px; font-weight: 600; }
+.result-stats .stat-row { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; border-bottom: 1px dashed rgba(242,239,230,0.08); }
+.result-stats .stat-row:last-child { border-bottom: none; }
+.result-stats .stat-row span:first-child { opacity: 0.85; }
 
 /* Settings */
 .settings-root {

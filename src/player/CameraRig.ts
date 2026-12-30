@@ -16,6 +16,7 @@ export class CameraRig {
   private tpsLook: Vector3 | null = null;
   private tpsPos: Vector3 | null = null;
   private tpsYaw: number | null = null;
+  private tpsShoulder = 0.55;
 
   constructor(scene: Scene, mats: MaterialLibrary, canvas: HTMLCanvasElement) {
     this.scene = scene; this.mats = mats;
@@ -31,6 +32,7 @@ export class CameraRig {
     if (this.mode === "tps") {
       if (this.viewModel) { this.viewModel.dispose(); this.viewModel = null; }
       this.viewModelWeapon = null;
+      // snap smoothed yaw to current so the TPS camera doesn't lerp across 180°
       this.tpsYaw = this.yaw;
     } else {
       this.tpsYaw = null;
@@ -39,7 +41,7 @@ export class CameraRig {
 
   setZoom(z: boolean): void { this.zoom = z; }
   setColliders(c: any[]): void { this.colliders = c || []; }
-  resetTpsSmoothing(): void { this.tpsPos = null; this.tpsLook = null; this.tpsYaw = null; }
+  resetTpsSmoothing(): void { this.tpsPos = null; this.tpsLook = null; this.tpsYaw = null; this.tpsShoulder = 0.55; }
 
   addLook(dx: number, dy: number, sens: number): void {
     this.yaw -= dx * sens;
@@ -70,8 +72,9 @@ export class CameraRig {
   }
 
   update(playerPos: { x: number; y: number; z: number }, dt: number): void {
-    const tpsPitch = -0.08;
+    const tpsPitch = 0.1;
     const effectivePitch = this.mode === "tps" ? tpsPitch : this.pitch;
+    // smooth yaw for TPS camera position so 180° turns orbit instead of cutting through the body
     if (this.mode === "tps") {
       if (this.tpsYaw === null) this.tpsYaw = this.yaw;
       let diff = this.yaw - this.tpsYaw;
@@ -85,10 +88,12 @@ export class CameraRig {
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 2.4 : 3.0;
+      const baseDist = this.zoom ? 2.6 : 4.8;
       const minDist = 1.6;
-      const pivot = new Vector3(playerPos.x, playerPos.y + 1.25, playerPos.z);
-      let shoulder = 0.45;
+      const pivot = new Vector3(playerPos.x, playerPos.y + 1.1, playerPos.z);
+      const shoulderTarget = this.zoom ? 0.75 : 0.55;
+      this.tpsShoulder += (shoulderTarget - this.tpsShoulder) * Math.min(1, dt * 8);
+      let shoulder = this.tpsShoulder;
       let pivotY = pivot.y;
       const buildCam = (dist: number, sh: number, py: number) => {
         const p = new Vector3(pivot.x, py, pivot.z);
@@ -101,6 +106,7 @@ export class CameraRig {
         for (const c of this.colliders) {
           let tmin = 0, tmax = maxD;
           const origin = new Vector3(pivot.x, pivot.y, pivot.z);
+          // x slab
           if (Math.abs(dir.x) < 1e-6) {
             if (origin.x < c.minX || origin.x > c.maxX) { tmin = maxD + 1; break; }
           } else {
@@ -190,6 +196,7 @@ export class CameraRig {
     }
     if (this.viewModel && this.mode !== "fps") this.viewModel.setEnabled(false);
 
+    // shake decay
     if (this.shakeAmt > 0) {
       this.camera.position.x += (Math.random() - 0.5) * this.shakeAmt;
       this.camera.position.y += (Math.random() - 0.5) * this.shakeAmt;
@@ -197,6 +204,7 @@ export class CameraRig {
       if (this.shakeAmt < 0.01) this.shakeAmt = 0;
     }
 
+    // fov zoom
     const targetFov = this.zoom ? 0.55 : (this.mode === "fps" ? 0.85 : 0.9);
     this.camera.fov += (targetFov - this.camera.fov) * 0.15;
   }
@@ -220,6 +228,7 @@ function buildViewModel(scene: Scene, mats: MaterialLibrary, id: string): Transf
   return root;
 }
 
+// avoid circular import: re-export helper from CharacterModel
 import { buildWeaponMesh } from "./CharacterModel";
 function buildWeaponMeshImported(scene: Scene, mats: MaterialLibrary, id: string): TransformNode {
   return buildWeaponMesh(scene, mats, id);

@@ -236,31 +236,31 @@ export class CharacterModel {
 
     // --- head ---
     const headPivot = new TransformNode("headpivot", scene); headPivot.parent = upperBody; headPivot.position.set(0, 0.86, 0);
-    const head = MeshBuilder.CreateSphere("head", { diameter: 0.44, segments: 20 }, scene);
-    head.material = skin; head.parent = headPivot; head.position.y = 0.24; head.scaling.set(0.94, 1.06, 0.92);
+    const head = MeshBuilder.CreateSphere("head", { diameter: 0.34, segments: 20 }, scene);
+    head.material = skin; head.parent = headPivot; head.position.y = 0.2; head.scaling.set(0.94, 1.06, 0.92);
     // jaw line (slightly narrower capsule under chin)
-    const jaw = MeshBuilder.CreateSphere("jaw", { diameter: 0.3, segments: 12 }, scene);
-    jaw.material = skin; jaw.parent = headPivot; jaw.position.set(0, 0.06, 0.1); jaw.scaling.set(0.9, 0.62, 0.82);
-    const skullTop = MeshBuilder.CreateSphere("skullTop", { diameter: 0.4, segments: 12 }, scene); skullTop.material = skin; skullTop.parent = headPivot; skullTop.position.set(0, 0.14, 0); skullTop.scaling.set(0.95, 0.5, 0.95);
+    const jaw = MeshBuilder.CreateSphere("jaw", { diameter: 0.22, segments: 12 }, scene);
+    jaw.material = skin; jaw.parent = headPivot; jaw.position.set(0, 0.05, 0.09); jaw.scaling.set(0.9, 0.62, 0.82);
+    const skullTop = MeshBuilder.CreateSphere("skullTop", { diameter: 0.3, segments: 12 }, scene); skullTop.material = skin; skullTop.parent = headPivot; skullTop.position.set(0, 0.12, 0); skullTop.scaling.set(0.95, 0.5, 0.95);
     // hair: rounded cap (hemisphere) + sideburns + nape finish
-    const hairCap = MeshBuilder.CreateSphere("hairCap", { diameter: 0.46, segments: 16 }, scene);
-    hairCap.material = hair; hairCap.parent = headPivot; hairCap.position.set(0, 0.34, -0.04); hairCap.scaling.set(1.0, 0.62, 1.0);
-    const hairBangs = MeshBuilder.CreateSphere("hairBangs", { diameter: 0.4, segments: 12 }, scene);
-    hairBangs.material = hair; hairBangs.parent = headPivot; hairBangs.position.set(0, 0.26, 0.16); hairBangs.scaling.set(1.0, 0.32, 0.7);
-    const hairSideL = MeshBuilder.CreateSphere("hairSideL", { diameter: 0.22, segments: 10 }, scene); hairSideL.material = hair; hairSideL.parent = headPivot; hairSideL.position.set(-0.19, 0.24, 0.04); hairSideL.scaling.set(0.7, 1.0, 0.8);
-    const hairSideR = MeshBuilder.CreateSphere("hairSideR", { diameter: 0.22, segments: 10 }, scene); hairSideR.material = hair; hairSideR.parent = headPivot; hairSideR.position.set(0.19, 0.24, 0.04); hairSideR.scaling.set(0.7, 1.0, 0.8);
-    const hairNape = MeshBuilder.CreateSphere("hairNape", { diameter: 0.26, segments: 10 }, scene); hairNape.material = hair; hairNape.parent = headPivot; hairNape.position.set(0, 0.18, -0.18); hairNape.scaling.set(1.0, 0.7, 0.7);
+    const hairCap = MeshBuilder.CreateSphere("hairCap", { diameter: 0.36, segments: 16 }, scene);
+    hairCap.material = hair; hairCap.parent = headPivot; hairCap.position.set(0, 0.3, -0.02); hairCap.scaling.set(1.0, 0.5, 1.0);
+    const hairBangs = MeshBuilder.CreateSphere("hairBangs", { diameter: 0.3, segments: 12 }, scene);
+    hairBangs.material = hair; hairBangs.parent = headPivot; hairBangs.position.set(0, 0.26, 0.14); hairBangs.scaling.set(1.0, 0.22, 0.55);
+    const hairSideL = MeshBuilder.CreateSphere("hairSideL", { diameter: 0.16, segments: 10 }, scene); hairSideL.material = hair; hairSideL.parent = headPivot; hairSideL.position.set(-0.15, 0.22, 0.02); hairSideL.scaling.set(0.6, 0.85, 0.7);
+    const hairSideR = MeshBuilder.CreateSphere("hairSideR", { diameter: 0.16, segments: 10 }, scene); hairSideR.material = hair; hairSideR.parent = headPivot; hairSideR.position.set(0.15, 0.22, 0.02); hairSideR.scaling.set(0.6, 0.85, 0.7);
+    const hairNape = MeshBuilder.CreateSphere("hairNape", { diameter: 0.2, segments: 10 }, scene); hairNape.material = hair; hairNape.parent = headPivot; hairNape.position.set(0, 0.16, -0.15); hairNape.scaling.set(1.0, 0.55, 0.6);
     // eyes
-    const eyeL = MeshBuilder.CreateSphere("eyeL", { diameter: 0.07, segments: 10 }, scene);
-    eyeL.material = mats.get("weaponDark"); eyeL.parent = headPivot; eyeL.position.set(-0.1, 0.2, 0.18);
-    const eyeR = MeshBuilder.CreateSphere("eyeR", { diameter: 0.07, segments: 10 }, scene);
-    eyeR.material = mats.get("weaponDark"); eyeR.parent = headPivot; eyeR.position.set(0.1, 0.2, 0.18);
-    const browL = MeshBuilder.CreateCylinder("browL", { height: 0.08, diameter: 0.025, tessellation: 8 }, scene);
-    browL.material = hair; browL.parent = headPivot; browL.position.set(-0.1, 0.25, 0.18); browL.rotation.z = Math.PI / 2;
-    const browR = MeshBuilder.CreateCylinder("browR", { height: 0.08, diameter: 0.025, tessellation: 8 }, scene);
-    browR.material = hair; browR.parent = headPivot; browR.position.set(0.1, 0.25, 0.18); browR.rotation.z = Math.PI / 2;
-    const mouth = MeshBuilder.CreateCapsule("mouth", { height: 0.12, radius: 0.018, tessellation: 8, subdivisions: 1 }, scene);
-    mouth.material = mats.get("ringEnemy"); mouth.parent = headPivot; mouth.position.set(0, 0.08, 0.18); mouth.rotation.z = Math.PI / 2;
+    const eyeL = MeshBuilder.CreateSphere("eyeL", { diameter: 0.055, segments: 10 }, scene);
+    eyeL.material = mats.get("weaponDark"); eyeL.parent = headPivot; eyeL.position.set(-0.08, 0.18, 0.16);
+    const eyeR = MeshBuilder.CreateSphere("eyeR", { diameter: 0.055, segments: 10 }, scene);
+    eyeR.material = mats.get("weaponDark"); eyeR.parent = headPivot; eyeR.position.set(0.08, 0.18, 0.16);
+    const browL = MeshBuilder.CreateCylinder("browL", { height: 0.06, diameter: 0.02, tessellation: 8 }, scene);
+    browL.material = hair; browL.parent = headPivot; browL.position.set(-0.08, 0.22, 0.16); browL.rotation.z = Math.PI / 2;
+    const browR = MeshBuilder.CreateCylinder("browR", { height: 0.06, diameter: 0.02, tessellation: 8 }, scene);
+    browR.material = hair; browR.parent = headPivot; browR.position.set(0.08, 0.22, 0.16); browR.rotation.z = Math.PI / 2;
+    const mouth = MeshBuilder.CreateCapsule("mouth", { height: 0.09, radius: 0.014, tessellation: 8, subdivisions: 1 }, scene);
+    mouth.material = mats.get("ringEnemy"); mouth.parent = headPivot; mouth.position.set(0, 0.07, 0.16); mouth.rotation.z = Math.PI / 2;
 
     // team ring on ground
     const ring = MeshBuilder.CreateTorus("ring", { diameter: 1.05, thickness: 0.05, tessellation: 32 }, scene);
@@ -278,7 +278,7 @@ export class CharacterModel {
     let nameplate: Mesh | null = null;
     if (!isSelf) {
       const np = MeshBuilder.CreatePlane("nameplate", { width: 1.2, height: 0.28 }, scene);
-      np.parent = root; np.position.y = 2.3; np.billboardMode = Mesh.BILLBOARDMODE_ALL;
+      np.parent = root; np.position.y = 2.0; np.billboardMode = Mesh.BILLBOARDMODE_ALL;
       const tex = new DynamicTexture("np_" + name, { width: 256, height: 64 }, scene, true);
       const ctx = tex.getContext() as any;
       ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, 256, 64);

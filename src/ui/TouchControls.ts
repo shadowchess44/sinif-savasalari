@@ -31,6 +31,7 @@ export class TouchControls {
     this.knob = this.root.querySelector("#knob") as HTMLDivElement;
     this.lookArea = this.root.querySelector("#look") as HTMLDivElement;
 
+    // joystick
     this.joystick.addEventListener("touchstart", (e) => {
       e.preventDefault();
       const t = e.changedTouches[0];
@@ -56,6 +57,7 @@ export class TouchControls {
     this.joystick.addEventListener("touchend", endJoy);
     this.joystick.addEventListener("touchcancel", endJoy);
 
+    // look area
     this.lookArea.addEventListener("touchstart", (e) => {
       e.preventDefault();
       const t = e.changedTouches[0];
@@ -79,6 +81,7 @@ export class TouchControls {
       el.addEventListener("touchstart", (e) => { e.preventDefault(); fn(); }, { passive: false });
     };
     bind("#fireBtn", () => { this.input.touch.fire = true; });
+    // fire is held: set false on end
     const fireEl = this.root.querySelector("#fireBtn") as HTMLButtonElement;
     fireEl.addEventListener("touchend", () => { this.input.touch.fire = false; });
     fireEl.addEventListener("touchcancel", () => { this.input.touch.fire = false; });
@@ -115,7 +118,7 @@ export class TouchControls {
     this.knob.style.transform = "translate(-50%,-50%)";
   }
   show(): void {
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0) || window.matchMedia("(pointer: coarse)").matches;
     if (mobile) this.root.classList.remove("hidden");
   }
   hide(): void { this.root.classList.add("hidden"); }

@@ -320,7 +320,7 @@ export class Game {
         continue;
       }
       if (p.kind === "bookcase") {
-        const body = mf.box("bookcase_body_" + p.x + "_" + p.z, p.w, p.h, p.d, p.x, p.h/2, p.z, kind);
+        const body = mf.box("bookcase_body_" + p.x + "_" + p.z, p.w, p.h, p.d, p.x, p.h/2, p.z, "wood");
         mats.applyScale(body.material as any, p.w/2, p.d/2);
         for (let s = 1; s <= 3; s++) {
           const shelf = mf.box("bookcase_shelf_" + p.x + "_" + p.z + "_" + s, p.w * 0.95, 0.04, p.d * 0.9, p.x, (p.h/4)*s, p.z, "wood");
@@ -435,7 +435,7 @@ export class Game {
       a.model.playRecoil();
       const mz = a.model.muzzleWorldPos();
       this.effects.muzzleFlash(new Vector3(mz.x, mz.y, mz.z));
-      if (a === this.player) { this.audio.ensure(); this.audio.play("shoot"); this.camera.shake(0.05); this.spread = 1; }
+      if (a === this.player) { this.audio.ensure(); this.audio.play("shoot"); this.camera.shake(0.05); this.spread = 1; this.player.shotsFired++; }
       const aimOrigin = a.isBot ? a.aimOrigin : this.player.aimOrigin;
       const aimDir = a.isBot ? a.aimDir : this.player.aimDir;
       const res = this.weapons.fire(a, this.actors, ctx as any, aimOrigin, aimDir, (from: any, to: any, color: string) => {
@@ -447,6 +447,8 @@ export class Game {
       }
       for (const r of res) {
         if (r.hit && a === this.player) {
+          this.player.hits++;
+          if (r.headshot) this.player.headshots++;
           this.hud.hitmarker();
           this.effects.sparks(new Vector3(r.point!.x, r.point!.y, r.point!.z), r.headshot ? "#ffd23f" : "#ffffff");
           this.audio.play(r.headshot ? "headshot" : "hit");
@@ -571,16 +573,25 @@ export class Game {
     const kills = this.player.kills;
     const dmg = Math.round(this.player.damageDealt);
     const time = Math.ceil(this.matchTime);
+    const shots = this.player.shotsFired;
+    const hits = this.player.hits;
+    const hs = this.player.headshots;
+    const acc = shots > 0 ? Math.round((hits / shots) * 100) : 0;
+    const teamKills0 = this.actors.filter((a) => a.team === 0).reduce((s, a) => s + a.kills, 0);
+    const teamKills1 = this.actors.filter((a) => a.team === 1).reduce((s, a) => s + a.kills, 0);
     const root = document.createElement("div");
     root.className = "result-root";
     root.innerHTML = `
       <div class="result-card">
         <h2 class="result-title ${win ? "win" : "lose"}">${win ? "KAZANDIN!" : "KAYBETTIN"}</h2>
         <div class="result-stats">
-          Öldürme: ${kills}<br/>
-          Verilen hasar: ${dmg}<br/>
-          Süre: ${time}s<br/>
-          Mod: ${this.mode === "1v1" ? "1v1 Bot" : "3v3 Bot"}
+          <div class="stat-row"><span>Skor</span><span>${teamKills0} - ${teamKills1}</span></div>
+          <div class="stat-row"><span>Öldürme</span><span>${kills}</span></div>
+          <div class="stat-row"><span>Verilen hasar</span><span>${dmg}</span></div>
+          <div class="stat-row"><span>İsabet</span><span>${hits}/${shots} (%${acc})</span></div>
+          <div class="stat-row"><span>Kafa vuruşu</span><span>${hs}</span></div>
+          <div class="stat-row"><span>Süre</span><span>${time}s</span></div>
+          <div class="stat-row"><span>Mod</span><span>${this.mode === "1v1" ? "1v1 Bot" : "3v3 Bot"}</span></div>
         </div>
         <div style="display:flex;gap:10px;justify-content:center">
           <button class="btn primary" id="replayBtn">Tekrar Oyna</button>

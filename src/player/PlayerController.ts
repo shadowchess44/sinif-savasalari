@@ -54,6 +54,9 @@ export class Actor {
   aimTarget = { x: 0, y: 0, z: 10 };
   aiming = false;
   skipAnimate = false;
+  shotsFired = 0;
+  hits = 0;
+  headshots = 0;
   selectedWeaponOverride: string | null = null;
   botTargetId: string | null = null;
   botState: "zone" | "hunt" | "engage" | "cover" = "hunt";
@@ -73,6 +76,7 @@ export class Actor {
     this.vy = 0; this.grounded = true; this.stun = 0; this.fireTimer = 0; this.dashCd = 0;
     this.dashVel = { x: 0, z: 0 }; this.dashTimer = 0; this.slipTimer = 0;     this.lastAttackerId = null;
     this.botAliveTime = 0;
+    this.shotsFired = 0; this.hits = 0; this.headshots = 0;
     this.moveInput = { x: 0, z: 0 }; this.wantJump = false; this.wantDash = false; this.wantFire = false;
     this.wantBomb = false; this.wantShield = false;
     this.shield = new ShieldSystem(); this.knock.reset();

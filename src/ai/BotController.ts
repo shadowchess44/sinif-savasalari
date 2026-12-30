@@ -8,11 +8,10 @@ export class BotController {
     if (!bot.alive) return;
     bot.botAliveTime += dt;
     const enemies = allActors.filter((a) => a.alive && a.team !== bot.team);
-    const allies = allActors.filter((a) => a.alive && a.team === bot.team);
     if (enemies.length === 0) return;
 
     let candidateEnemies = enemies;
-    if (bot.botAliveTime < 3) {
+    if (bot.botAliveTime < 5) {
       const nonPlayer = enemies.filter((e) => e.id !== "player");
       if (nonPlayer.length > 0) candidateEnemies = nonPlayer;
     }
@@ -129,8 +128,8 @@ export class BotController {
     if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
         const targetIsPlayer = target.id === "player";
-        if (!(targetIsPlayer && bot.botAliveTime < 3)) {
-          const fireProb = weapon === "kalem" ? 0.05 : 0.07;
+        if (!(targetIsPlayer && bot.botAliveTime < 5)) {
+          const fireProb = weapon === "kalem" ? 0.04 : 0.06;
           if (Math.random() < fireProb) {
             bot.wantFire = true;
           }

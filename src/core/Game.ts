@@ -541,7 +541,7 @@ export class Game {
     // mouse look
     this.camera.addLook(this.input.mouseDX, this.input.mouseDY, this.sensitivity);
     if (this.input.touchActive) {
-      this.camera.addLook(this.input.touch.lookDX, this.input.touch.touchActive ? 0 : 0, this.sensitivity);
+      this.camera.addLook(this.input.touch.lookDX, this.input.touch.lookDY, this.sensitivity);
     }
     // camera update
     this.camera.update(this.player.pos, dt);

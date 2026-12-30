@@ -568,8 +568,11 @@ export class Game {
     this.hud.setSlots(this.player.inv.weapons, this.player.inv.selected, this.player.inv.bombs);
     const alive0 = this.actors.filter((a) => a.alive && a.team === 0).length;
     const alive1 = this.actors.filter((a) => a.alive && a.team === 1).length;
-    const zoneTxt = this.zoneStarted ? `Zil: ${Math.ceil(this.safeZone.radius)}m` : "Zil: 12s";
-    this.hud.setTop(`${alive0} - ${alive1} · ${zoneTxt} · ${Math.ceil(this.matchLimit - this.matchTime)}s`);
+    const compact = window.innerWidth <= 430;
+    const zoneTxt = this.zoneStarted
+      ? (compact ? `${Math.ceil(this.safeZone.radius)}m` : `Zil: ${Math.ceil(this.safeZone.radius)}m`)
+      : (compact ? "12s" : "Zil: 12s");
+    this.hud.setTop(`${alive0}-${alive1} · ${zoneTxt} · ${Math.ceil(this.matchLimit - this.matchTime)}s`);
     // crosshair spread decay
     this.spread = Math.max(0, this.spread - dt * 2.5);
     this.hud.setSpread(this.spread);

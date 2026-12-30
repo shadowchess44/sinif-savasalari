@@ -72,7 +72,7 @@ export class CameraRig {
   }
 
   update(playerPos: { x: number; y: number; z: number }, dt: number): void {
-    const tpsPitch = 0.1;
+    const tpsPitch = -0.15;
     const effectivePitch = this.mode === "tps" ? tpsPitch : this.pitch;
     // smooth yaw for TPS camera position so 180° turns orbit instead of cutting through the body
     if (this.mode === "tps") {
@@ -88,11 +88,11 @@ export class CameraRig {
 
     const smooth = Math.min(1, dt * 9);
     if (this.mode === "tps") {
-      const baseDist = this.zoom ? 2.6 : 4.8;
+      const baseDist = this.zoom ? 3.0 : 6.0;
       const minDist = 1.6;
-      const pivot = new Vector3(playerPos.x, playerPos.y + 1.1, playerPos.z);
-      const shoulderTarget = this.zoom ? 0.75 : 0.55;
-      this.tpsShoulder += (shoulderTarget - this.tpsShoulder) * Math.min(1, dt * 8);
+      const pivot = new Vector3(playerPos.x, playerPos.y + 1.0, playerPos.z);
+      const shoulderTarget = this.zoom ? 0.8 : 0.6;
+      this.tpsShoulder += (shoulderTarget - this.tpsShoulder) * Math.min(1, dt * 10);
       let shoulder = this.tpsShoulder;
       let pivotY = pivot.y;
       const buildCam = (dist: number, sh: number, py: number) => {
@@ -174,7 +174,7 @@ export class CameraRig {
       if (!this.tpsPos) this.tpsPos = camPos.clone();
       this.tpsPos = Vector3.Lerp(this.tpsPos, camPos, smooth);
       this.camera.position.copyFrom(this.tpsPos);
-      const look = p.add(forward.scale(14));
+      const look = p.add(forward.scale(18));
       if (!this.tpsLook) this.tpsLook = look.clone();
       this.tpsLook = Vector3.Lerp(this.tpsLook, look, smooth);
       this.camera.setTarget(this.tpsLook);

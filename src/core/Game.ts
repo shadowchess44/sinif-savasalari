@@ -100,7 +100,11 @@ export class Game {
 
     // events
     // detect touch-like devices (maxTouchPoints / coarse pointer) so controls show on first match
-    const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || window.matchMedia("(pointer: coarse)").matches;
+    const isTouchDevice = ("ontouchstart" in window)
+      || (navigator.maxTouchPoints > 0)
+      || window.matchMedia("(pointer: coarse)").matches
+      || window.matchMedia("(hover: none)").matches
+      || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     this.input.touchActive = isTouchDevice;
     if (isTouchDevice) { this.touch.show(); }
 

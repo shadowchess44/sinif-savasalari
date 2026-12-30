@@ -233,8 +233,8 @@ export class Actor {
   applyDamage(amount: number, attackerId: string | null, dir: { x: number; y: number; z: number }, knockback: number, isHeadshot = false): number {
     if (!this.alive) return 0;
     if (attackerId && attackerId !== "player") {
-      if (this.id === "player") amount *= 0.5;
-      else amount *= 0.5;
+      if (this.id === "player") amount *= 0.75;
+      else amount *= 0.75;
     }
     if (attackerId) this.lastAttackerId = attackerId;
     this.lastDamageTime = performance.now();

@@ -12,7 +12,7 @@ export class BotController {
     if (enemies.length === 0) return;
 
     let candidateEnemies = enemies;
-    if (bot.botAliveTime < 10) {
+    if (bot.botAliveTime < 3) {
       const nonPlayer = enemies.filter((e) => e.id !== "player");
       if (nonPlayer.length > 0) candidateEnemies = nonPlayer;
     }
@@ -111,9 +111,9 @@ export class BotController {
 
     bot.botReaction -= dt;
     if (bot.botReaction <= 0) {
-      bot.botAimError.x = (Math.random() - 0.5) * 0.18;
-      bot.botAimError.y = (Math.random() - 0.5) * 0.12;
-      bot.botReaction = 1.2 + Math.random() * 0.6;
+      bot.botAimError.x = (Math.random() - 0.5) * 0.12;
+      bot.botAimError.y = (Math.random() - 0.5) * 0.08;
+      bot.botReaction = 0.9 + Math.random() * 0.5;
     }
     bot.aimYaw += bot.botAimError.x;
     bot.aimPitch += bot.botAimError.y;
@@ -126,11 +126,11 @@ export class BotController {
 
     bot.wantFire = false;
     const botAliveTime = bot.botAliveTime;
-    if (botAliveTime >= 5.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
+    if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
         const targetIsPlayer = target.id === "player";
-        if (!(targetIsPlayer && bot.botAliveTime < 10)) {
-          const fireProb = weapon === "kalem" ? 0.02 : 0.03;
+        if (!(targetIsPlayer && bot.botAliveTime < 3)) {
+          const fireProb = weapon === "kalem" ? 0.05 : 0.07;
           if (Math.random() < fireProb) {
             bot.wantFire = true;
           }

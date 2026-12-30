@@ -79,7 +79,7 @@ export function buildWeaponMesh(scene: Scene, mats: MaterialLibrary, id: string)
   } else if (id === "deneme") {
     const cover = MeshBuilder.CreateBox("deneme_cover", { width: 0.34, height: 0.05, depth: 0.46 }, scene);
     cover.material = mats.get("book"); cover.parent = root; cover.position.set(0, 0, 0.2);
-    const pages = MeshBuilder.CreateBox("pages", { width: 0.32, height: 0.035, depth: 0.44 }, scene);
+    const pages = MeshBuilder.CreateBox("deneme_pages", { width: 0.32, height: 0.035, depth: 0.44 }, scene);
     pages.material = mats.get("paper"); pages.parent = root; pages.position.set(0, 0.02, 0.2);
     // page edges
     const edge = MeshBuilder.CreateBox("deneme_edge", { width: 0.33, height: 0.036, depth: 0.012 }, scene);
@@ -148,20 +148,20 @@ export class CharacterModel {
     leftShoe.material = shoe; leftShoe.parent = leftKnee; leftShoe.position.set(0, -0.4, 0.06); leftShoe.rotation.x = Math.PI / 2;
     const leftShoeToe = MeshBuilder.CreateSphere("lshoetoe", { diameter: 0.16, segments: 8 }, scene); leftShoeToe.material = shoe; leftShoeToe.parent = leftKnee; leftShoeToe.position.set(0, -0.4, 0.18);
     // joint spheres
-    const lHipJoint = MeshBuilder.CreateSphere("lhipj", { diameter: 0.19, segments: 8 }, scene); pHipJoint.material = uniformDark ; lHipJoint.parent = leftHip; pHipJoint.position.y = 0;
-    const lKneeJoint = MeshBuilder.CreateSphere("lkneej", { diameter: 0.16, segments: 8 }, scene); lKneeJoint.material = uniformDark ; lKneeJoint.parent = leftKnee; lKneeJoint.position.y = 0;
+    const lHipJoint = MeshBuilder.CreateSphere("lhipj", { diameter: 0.19, segments: 8 }, scene); lHipJoint.material = uniformDark; lHipJoint.parent = leftHip; lHipJoint.position.y = 0;
+    const lKneeJoint = MeshBuilder.CreateSphere("lkneej", { diameter: 0.16, segments: 8 }, scene); lKneeJoint.material = uniformDark; lKneeJoint.parent = leftKnee; lKneeJoint.position.y = 0;
 
     const rightHip = new TransformNode("rhip", scene); rightHip.parent = bodyRoot; rightHip.position.set(0.13, 0.95, 0);
     const rightThigh = MeshBuilder.CreateCylinder("rthigh", { height: 0.42, diameter: 0.17, tessellation: 10 }, scene);
-    rightThigh.material = uniformDark; rightHhigh.parent = rightHip; rightHhigh.position.y = -0.21;
+    rightThigh.material = uniformDark; rightThigh.parent = rightHip; rightThigh.position.y = -0.21;
     const rightKnee = new TransformNode("rknee", scene); rightKnee.parent = rightHip; rightKnee.position.y = -0.42;
     const rightShin = MeshBuilder.CreateCylinder("rshin", { height: 0.38, diameter: 0.15, tessellation: 10 }, scene);
     rightShin.material = uniformDark; rightShin.parent = rightKnee; rightShin.position.y = -0.19;
     const rightShoe = MeshBuilder.CreateCylinder("rshoe", { height: 0.16, diameter: 0.2, tessellation: 12 }, scene);
     rightShoe.material = shoe; rightShoe.parent = rightKnee; rightShoe.position.set(0, -0.4, 0.06); rightShoe.rotation.x = Math.PI / 2;
     const rightShoeToe = MeshBuilder.CreateSphere("rshoetoe", { diameter: 0.16, segments: 8 }, scene); rightShoeToe.material = shoe; rightShoeToe.parent = rightKnee; rightShoeToe.position.set(0, -0.4, 0.18);
-    const rHipJoint = MeshBuilder.CreateSphere("rhipj", { diameter: 0.19, segments: 8 }, scene); rHipJoint.material = uniformDark ; rHipJoint.parent = rightHip; rHIpJoint.position.y = 0;
-    const rKneeJoint = MeshBuilder.CreateSphere("rkneej", { diameter: 0.16, segments: 8 }, scene); rKneeJoint.material = uniformDark ; rKneeJoint.parent = rightKnee; rKneeJoint.position.y = 0;
+    const rHipJoint = MeshBuilder.CreateSphere("rhipj", { diameter: 0.19, segments: 8 }, scene); rHipJoint.material = uniformDark; rHipJoint.parent = rightHip; rHipJoint.position.y = 0;
+    const rKneeJoint = MeshBuilder.CreateSphere("rkneej", { diameter: 0.16, segments: 8 }, scene); rKneeJoint.material = uniformDark; rKneeJoint.parent = rightKnee; rKneeJoint.position.y = 0;
 
     // --- torso (rounded capsule, tapered) ---
     const lowerTorso = MeshBuilder.CreateCapsule("lowerTorso", { height: 0.22, radius: 0.2, tessellation: 12, subdivisions: 2 }, scene);
@@ -200,9 +200,9 @@ export class CharacterModel {
     // backpack (rounded)
     const bp = MeshBuilder.CreateCapsule("backpack", { height: 0.46, radius: 0.16, tessellation: 10, subdivisions: 1 }, scene);
     bp.material = mats.get("plastic"); bp.parent = upperBody; bp.position.set(0, 0.4, -0.26);
-    const bpStrapL = MeshBuilder.CreateBox("bsStrapL", { width: 0.05, height: 0.4, depth: 0.06 }, scene);
-    bpStrapL.material = mats.get("plastic"); bpStrapD.parent = upperBody; bpStrapL.position.set(-0.18, 0.4, -0.18);
-    const bpStrapR = MeshBuilder.CreateBox("bsStrapR", { width: 0.05, height: 0.4, depth: 0.06 }, scene);
+    const bpStrapL = MeshBuilder.CreateBox("bpStrapL", { width: 0.05, height: 0.4, depth: 0.06 }, scene);
+    bpStrapL.material = mats.get("plastic"); bpStrapL.parent = upperBody; bpStrapL.position.set(-0.18, 0.4, -0.18);
+    const bpStrapR = MeshBuilder.CreateBox("bpStrapR", { width: 0.05, height: 0.4, depth: 0.06 }, scene);
     bpStrapR.material = mats.get("plastic"); bpStrapR.parent = upperBody; bpStrapR.position.set(0.18, 0.4, -0.18);
 
     // --- arms with joints ---
@@ -212,23 +212,23 @@ export class CharacterModel {
     const leftElbow = new TransformNode("lelbow", scene); leftElbow.parent = leftShoulder; leftElbow.position.y = -0.34;
     const leftForearm = MeshBuilder.CreateCylinder("lfarm", { height: 0.3, diameter: 0.14, tessellation: 10 }, scene);
     leftForearm.material = uniform; leftForearm.parent = leftElbow; leftForearm.position.y = -0.15;
-    const leftHand = MeshBuilder.CreateSphere("lgand", { diameter: 0.16, segments: 10 }, scene);
+    const leftHand = MeshBuilder.CreateSphere("lhand", { diameter: 0.16, segments: 10 }, scene);
     leftHand.material = skin; leftHand.parent = leftElbow; leftHand.position.y = -0.34;
-    const leftFingers = MeshBuilder.CreateSphere("lffingers", { diameter: 0.12, segments: 8 }, scene); leftFingers.material = skin; leftFingers.parent = leftHand; leftFingers.position.z = 0.06;
-    const lShoulderJoint = MeshBuilder.CreateSphere("lshoulderj", { diameter: 0.18, segments: 8 }, scene); lShhoulderJoint.material = uniform; lShhoulderJoint.parent = leftShoulder; lShhoulderJoint.position.y = 0;
-    const lMelbowJoint = MeshBuilder.CreateSphere("lelbowj", { diameter: 0.15, segments: 8 }, scene); lElbowJoint.material = uniform; lElbowJoint.parent = leftElbow; lMelbowJoint.position.y = 0;
+    const leftFingers = MeshBuilder.CreateSphere("lfingers", { diameter: 0.12, segments: 8 }, scene); leftFingers.material = skin; leftFingers.parent = leftHand; leftFingers.position.z = 0.06;
+    const lShoulderJoint = MeshBuilder.CreateSphere("lshoulderj", { diameter: 0.18, segments: 8 }, scene); lShoulderJoint.material = uniform; lShoulderJoint.parent = leftShoulder; lShoulderJoint.position.y = 0;
+    const lElbowJoint = MeshBuilder.CreateSphere("lelbowj", { diameter: 0.15, segments: 8 }, scene); lElbowJoint.material = uniform; lElbowJoint.parent = leftElbow; lElbowJoint.position.y = 0;
 
     const rightShoulder = new TransformNode("rshoulder", scene); rightShoulder.parent = upperBody; rightShoulder.position.set(0.4, 0.58, 0.04);
     const rightUpperArm = MeshBuilder.CreateCylinder("ruarm", { height: 0.34, diameter: 0.16, tessellation: 10 }, scene);
-    rightStperArm.material = uniform; rightUpperArm.parent = rightShoulder; rightStperArm.position.y = -0.17;
-    const rightElbow = new TransformNode("relbow", scene); rightStperElow.parent = rightShoulder; rightStperElow.position.y = -0.34;
-    const rightStperForearm = MeshBuilder.CreateCylinder("rfarm", { height: 0.3, diameter: 0.14, tessellation: 10 }, scene);
-    rightSteperForearm.material = uniform; rightSteperForearm.parent = rightStperElow; rightSteperForearm.position.y = -0.15;
-    const rightSteperHand = MeshBuilder.CreateSphere("rhand", { diameter: 0.16, segments: 10 }, scene);
-    rightSteperHand.material = skin; rightSteperHand.parent = rightSteperElow; rightSteperHand.position.y = -0.34;
-    const rightSteperFingers = MeshBuilder.CreateSphere("rfingers", { diameter: 0.12, segments: 8 }, scene); rightSteperFingers.material = skin; rightSteperFingers.parent = rightStperHand; rightSteperFingers.position.z = 0.06;
-    const r2ShoulderJoint = MeshBuilder.CreateSphere("rshoulderj", { diameter: 0.18, segments: 8 }, scene); r2ShoulderJoint.material = uniform; r2ShoulderJoint.parent = rightSteperShoulder; r2ShoulderJoint.position.y = 0;
-    const r2ElbowJoint = MeshBuilder.CreateSphere("relbowj", { diameter: 0.15, segments: 8 }, scene); r2ElbowJoint.material = uniform; r2ElbowJoint.parent = rightSteperElbow; r2ElbowJoint.position.y = 0;
+    rightUpperArm.material = uniform; rightUpperArm.parent = rightShoulder; rightUpperArm.position.y = -0.17;
+    const rightElbow = new TransformNode("relbow", scene); rightElbow.parent = rightShoulder; rightElbow.position.y = -0.34;
+    const rightForearm = MeshBuilder.CreateCylinder("rfarm", { height: 0.3, diameter: 0.14, tessellation: 10 }, scene);
+    rightForearm.material = uniform; rightForearm.parent = rightElbow; rightForearm.position.y = -0.15;
+    const rightHand = MeshBuilder.CreateSphere("rhand", { diameter: 0.16, segments: 10 }, scene);
+    rightHand.material = skin; rightHand.parent = rightElbow; rightHand.position.y = -0.34;
+    const rightFingers = MeshBuilder.CreateSphere("rfingers", { diameter: 0.12, segments: 8 }, scene); rightFingers.material = skin; rightFingers.parent = rightHand; rightFingers.position.z = 0.06;
+    const rShoulderJoint = MeshBuilder.CreateSphere("rshoulderj", { diameter: 0.18, segments: 8 }, scene); rShoulderJoint.material = uniform; rShoulderJoint.parent = rightShoulder; rShoulderJoint.position.y = 0;
+    const rElbowJoint = MeshBuilder.CreateSphere("relbowj", { diameter: 0.15, segments: 8 }, scene); rElbowJoint.material = uniform; rElbowJoint.parent = rightElbow; rElbowJoint.position.y = 0;
 
     // team band on left arm
     const band = MeshBuilder.CreateBox("band", { width: 0.18, height: 0.1, depth: 0.2 }, scene);
@@ -269,7 +269,7 @@ export class CharacterModel {
 
     // weapon anchor
     const weaponAnchor = new TransformNode("wanchor", scene);
-    weaponAnchor.parent = rightElbow; weaponAnchor,position.set(0, -0.22, 0.12);
+    weaponAnchor.parent = rightElbow; weaponAnchor.position.set(0, -0.22, 0.12);
     // shield anchor
     const shieldAnchor = new TransformNode("sanchor", scene);
     shieldAnchor.parent = leftElbow; shieldAnchor.position.set(0, -0.2, 0.16);
@@ -278,11 +278,11 @@ export class CharacterModel {
     let nameplate: Mesh | null = null;
     if (!isSelf) {
       const np = MeshBuilder.CreatePlane("nameplate", { width: 1.2, height: 0.28 }, scene);
-      np.parent = root; np.position.y = 23.0; np.billboardMode = Mesh.BILLBOARDMODE_ANL;
+      np.parent = root; np.position.y = 2.3; np.billboardMode = Mesh.BILLBOARDMODE_ALL;
       const tex = new DynamicTexture("np_" + name, { width: 256, height: 64 }, scene, true);
       const ctx = tex.getContext() as any;
       ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, 256, 64);
-      ctx.font = "bold 28p sans-serif"; ctx.getContext(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = team === 0 ? "#7dffb0" : "#ff8a7d";
       ctx.fillText(name, 128, 32);
       tex.update(true);
@@ -297,22 +297,78 @@ export class CharacterModel {
       root, bodyRoot, upperBody, head, headPivot,
       rightArm: rightShoulder, leftArm: leftShoulder,
       rightShoulder, leftShoulder, rightElbow, leftElbow,
-      leftLeg: leftHip, rightHip: rightLeg, leftHip, rightHip, leftKnee, rightKnee,
+      leftLeg: leftHip, rightLeg: rightHip, leftHip, rightHip, leftKnee, rightKnee,
       weaponAnchor, shieldAnchor, ring, nameplate,
     };
     this.visualYaw = root.rotation.y;
   }
 
   setWeaponVisual(id: string | null): void {
-    for (const [k, m of this.weaponMeshes) {
-      if (‘¬€„ôô¥¤´¹Í•Ñ¹…‰±•¡™…±Í”¤ì(€€€ô(€€€¥˜€¡¥€˜˜€…Ñ¡¥Ì¹Ý•…Á½¹5•Í¡•Ì¹¡…Ì¡¥¤¤ì(€€€€€½¹ÍÐÝ´€ô‰Õ¥±‘]•…Á½¹5•Í ¡Í•¹”°Ñ¡¥Ì¹µ…ÑÌ°¥¤ì(€€€€€Ý´¹Á…É•¹Ð€ôÑ¡¥Ì¹Á…ÉÑÌ¹Ý•…Á½¹¹¡½Èì(€€€€€Ý´¹Á½Í¥Ñ¥½¸¹Í•Ð À°€À°€À¤ì(€€€€€Ñ¡¥Ì¹Ý•…Á½¹5•Í¡•Ì¹Í•Ð¡¥°Ý´¤ì(€€€ô(€€€¥˜€¡¥¤ì(€€€€€½¹ÍÐÝ´€ôÑ¡¥Ì¹Ý•…Á½¹5•Í¡•Ì¹•Ð¡¥¤ì(€€€€€¥˜€¡Ý´¤Ý´¹Í•Ñ¹…‰±•¡ÑÉÕ”¤ì(€€€ô(€€€Ñ¡¥Ì¹ÕÉÉ•¹Ñ]•…Á½¸€ô¥ì(€ô((€Í•ÑM¡¥•±‘Y¥ÍÕ…°¡…Ñ¥Ù”è‰½½±•…¸¤èÙ½¥ì(€€€¥˜€¡…Ñ¥Ù”€˜˜€…Ñ¡¥Ì¹Í¡¥•±‘Y¥ÍÕ…°¤ì(€€€€€½¹ÍÐ‘¥ÍŒ€ô5•Í¡	Õ¥±‘•È¹É•…Ñ•¥ÍŒ ‰Í¡¥•±‘Ù¥èˆ°ìÉ…‘¥ÕÌè€À¸ØÈ°Ñ•ÍÍ•±±…Ñ¥½¸è€ÈÐô°Ñ¡¥Ì¹Í•¹”¤ì(€€€€€‘¥ÍŒ¹µ…Ñ•É¥…°€ôÑ¡¥Ì¹µ…ÑÌ¹•Ð ‰‰½½¬ˆ¤ì(€€€€€‘¥ÍŒ¹Á…É•¹Ð€ôÑ¡¥Ì¹Á…ÉÑÌ¹Í¡¥•±‘¹¡½Èì(€€€€€‘¥ÍŒ¹Á½Í¥Ñ¥½¸¹Í•Ð À°€À°€À¸ÀÔ¤ì(€€€€€½¹ÍÐµ…Ð€ô‘¥ÍŒ¹µ…Ñ•É¥…°…Ì…¹äì(€€€€€¥˜€¡µ…Ð¤ìµ…Ð¹…±Á¡„€ô€À¸Ôìô(€€€€€Ñ¡¥Ì¹Í¡¥•±‘Y¥ÍÕ…°€ô‘¥ÍŒì(€€€ô•±Í”¥˜€ ……Ñ¥Ù”€˜˜Ñ¡¥Ì¹Í¡¥•±‘Y¥ÍÕ…°¤ì(€€€€€Ñ¡¥Ì¹Í¡¥•±‘Y¥ÍÕ…°¹‘¥ÍÁ½Í” ¤ì(€€€€€Ñ¡¥Ì¹Í¡¥•±‘Y¥ÍÕ…°€ô¹Õ±°ì(€€€ô(€ô((€Í•ÑÁÍ5½‘”¡¡¥‘‘•¸è‰½½±•…¸¤èÙ½¥ì(€€€Ñ¡¥Ì¹Á…ÉÑÌ¹‰½‘åI½½Ð¹Í•Ñ¹…‰±• …¡¥‘‘•¸¤ì(€€€Ñ¡¥Ì¹Á…ÉÑÌ¹É¥¹œ¹Í•Ñ¹…‰±• …¡¥‘‘•¸¤ì(€€€¥˜€¡Ñ¡¥Ì¹Á…ÉÑÌ¹¹…µ•Á±…Ñ”¤Ñ¡¥Ì¹Á…ÉÑÌ¹¹…µ•Á±…Ñ”¹Í•Ñ¹…‰±• …¡¥‘‘•¸¤ì(€ô((€Í•ÑMÑÕ¹¹•¡Ì‰½½±•…¸¤èÙ½¥ìÑ¡¥Ì¹ÍÑÕ¹¹•€ôÌìô((€Á±…åI•½¥° ¤èÙ½¥ìÑ¡¥Ì¹É•½¥±Q¥µ•È€ô€À¸ÄØìô(€Á±…å!¥Ð¡‘àè¹Õµ‰•È°‘èè¹Õµ‰•È¤èÙ½¥ì(€€€Ñ¡¥Ì¹¡¥ÑQ¥µ•È€ô€À¸Èàì(€€€½¹ÍÐ±•¸€ô5…Ñ ¹¡åÁ½Ð¡‘à°‘è¤ñð€Äì(€€€Ñ¡¥Ì¹¡¥Ñ¥È€ôìàè‘à€¼±•¸°èè‘è€¼±•¸ôì(€ô((€…¹¥µ…Ñ”¡‘Ðè¹Õµ‰•È°ÍÁ••è¹Õµ‰•È°É½Õ¹‘•è‰½½±•…¸°Ñ…É•Ñe…Üüè¹Õµ‰•È°…¥µ¥¹œüè‰½½±•…¸¤èÙ½¥ì(€€€½¹ÍÐÀôÑ¡¥Ì¹Á…ÉÑÌì(€€€¥˜€¡Ñ…É•Ñe…Ü€„ôôÕ¹‘•™¥¹•¤Ñ¡¥Ì¹Ñ…É•Ñe…Ü€ôÑ…É•Ñe…Üì(€€€€¼¼Íµ½½Ñ ‰½‘äå…Ü(€€€±•Ð‘¥™˜€ôÑ¡¥Ì¹Ñ…É•Ñe…Ü€´Ñ¡¥Ì¹Ù¥ÍÕ…±e…Üì(€€€Ý¡¥±”€¡‘¥™˜€ø5…Ñ ¹A$¤‘¥™˜€´ô5…Ñ ¹A$€¨€Èì(€€€Ý¡¥±”€¡‘¥™˜€ð€µ5…Ñ ¹A$¤‘¥™˜€¬ô5…Ñ ¹A$€¨€Èì(€€€½¹ÍÐÉ…Ñ”€ô€ÄÐ¸Àì(€€€Ñ¡¥Ì¹Ù¥ÍÕ…±e…Ü€¬ô‘¥™˜€¨5…Ñ ¹µ¥¸ Ä°‘Ð€¨É…Ñ”¤ì(€€€À¹É½½Ð¹É½Ñ…Ñ¥½¸¹ä€ôÑ¡¥Ì¹Ù¥ÍÕ…±e…Üì((€€€½¹ÍÐ…¥´€ô€„„aimming;
+    for (const [k, m] of this.weaponMeshes) {
+      if (k !== id) m.setEnabled(false);
+    }
+    if (id && !this.weaponMeshes.has(id)) {
+      const wm = buildWeaponMesh(this.scene, this.mats, id);
+      wm.parent = this.parts.weaponAnchor;
+      wm.position.set(0, 0, 0);
+      this.weaponMeshes.set(id, wm);
+    }
+    if (id) {
+      const wm = this.weaponMeshes.get(id);
+      if (wm) wm.setEnabled(true);
+    }
+    this.currentWeapon = id;
+  }
+
+  setShieldVisual(active: boolean): void {
+    if (active && !this.shieldVisual) {
+      const disc = MeshBuilder.CreateDisc("shieldviz", { radius: 0.62, tessellation: 24 }, this.scene);
+      disc.material = this.mats.get("book");
+      disc.parent = this.parts.shieldAnchor;
+      disc.position.set(0, 0, 0.05);
+      const mat = disc.material as any;
+      if (mat) { mat.alpha = 0.5; }
+      this.shieldVisual = disc;
+    } else if (!active && this.shieldVisual) {
+      this.shieldVisual.dispose();
+      this.shieldVisual = null;
+    }
+  }
+
+  setFpsMode(hidden: boolean): void {
+    this.parts.bodyRoot.setEnabled(!hidden);
+    this.parts.ring.setEnabled(!hidden);
+    if (this.parts.nameplate) this.parts.nameplate.setEnabled(!hidden);
+  }
+
+  setStunned(s: boolean): void { this.stunned = s; }
+
+  playRecoil(): void { this.recoilTimer = 0.16; }
+  playHit(dx: number, dz: number): void {
+    this.hitTimer = 0.28;
+    const len = Math.hypot(dx, dz) || 1;
+    this.hitDir = { x: dx / len, z: dz / len };
+  }
+
+  animate(dt: number, speed: number, grounded: boolean, targetYaw?: number, aiming?: boolean): void {
+    const p = this.parts;
+    if (targetYaw !== undefined) this.targetYaw = targetYaw;
+    // smooth body yaw
+    let diff = this.targetYaw - this.visualYaw;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const rate = 14.0;
+    this.visualYaw += diff * Math.min(1, dt * rate);
+    p.root.rotation.y = this.visualYaw;
+
+    const aim = !!aiming;
     // smooth speed for acceleration/deceleration transitions
     this.speedSmooth += (speed - this.speedSmooth) * Math.min(1, dt * 8);
-    const sp = Math.max(0, Math.min(6, this.speedsmooth));
+    const sp = Math.max(0, Math.min(6, this.speedSmooth));
     this.breathTime += dt;
 
     if (!grounded) {
-      // air pose: legs slightly tucked, arms out for balance, no pphase advance
+      // air pose: legs slightly tucked, arms out for balance, no phase advance
       p.leftHip.rotation.x += (-0.35 - p.leftHip.rotation.x) * Math.min(1, dt * 10);
       p.rightHip.rotation.x += (-0.35 - p.rightHip.rotation.x) * Math.min(1, dt * 10);
       p.leftKnee.rotation.x += (0.6 - p.leftKnee.rotation.x) * Math.min(1, dt * 10);
@@ -320,7 +376,7 @@ export class CharacterModel {
       p.leftShoulder.rotation.x += (-0.25 - p.leftShoulder.rotation.x) * Math.min(1, dt * 8);
       p.rightShoulder.rotation.x += (-0.25 - p.rightShoulder.rotation.x) * Math.min(1, dt * 8);
       p.leftElbow.rotation.x += (0.3 - p.leftElbow.rotation.x) * Math.min(1, dt * 8);
-      p.rightElbow.rotation.x += (0.3 - p.rightStperElow.rotation.x) * Math.min(1, dt * 8);
+      p.rightElbow.rotation.x += (0.3 - p.rightElbow.rotation.x) * Math.min(1, dt * 8);
       p.upperBody.position.y += (0.95 - p.upperBody.position.y) * Math.min(1, dt * 8);
       p.bodyRoot.position.y *= 0.85;
       p.bodyRoot.rotation.z *= 0.85;
@@ -330,8 +386,8 @@ export class CharacterModel {
       const amp = Math.min(1, sp / 4.5);
       // keep stride length consistent with swing amplitude so feet don't slide:
       // phase rate scales inversely with amplitude (smaller swing => faster cycle)
-      const ampBlamp = Math.max(0.35, amp);
-     const phaseRate = (sp / stepLen) * 2.2 / ampBlamp;
+      const ampClamped = Math.max(0.35, amp);
+      const phaseRate = (sp / stepLen) * 2.2 / ampClamped;
       this.walkPhase += dt * phaseRate;
       const s = Math.sin(this.walkPhase);
       p.leftHip.rotation.x = s * (0.45 * amp);
@@ -352,4 +408,66 @@ export class CharacterModel {
       p.rightHip.rotation.x *= 0.78;
       p.leftKnee.rotation.x *= 0.78;
       p.rightKnee.rotation.x *= 0.78;
-      if (f¢˜¤ì(€€€€€€€À¹±•™ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à€¬ô€ ´À¸ÐÔ€´À¹±•™ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à¤€¨5…Ñ ¹µ¥¸ Ä°‘Ð€¨€à¤ì(€€€€€€€À¹É¥¡ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à€¬ô€ ´À¸Ø€´À¹É¥¡ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à¤€¨5…Ñ ¹µ¥¸ Ä°‘Ð€¨€à¤ì(€€€€€€€À¹±•™Ñ±‰½Ü¹É½Ñ…Ñ¥½¸¹à€¬ô€ À¸È€´À¹±•™Ñ±‰½Ü¹É½Ñ…Ñ¥½¸¹à¤€¨5…Ñ ¹µ¥¸ Ä°‘Ð€¨€à¤ì(€€€€€€€À¹É¥¡Ñ±‰½Ü¹É½Ñ…Ñ¥½¸¹à€¬ô€ À¸Ì€´À¹É¥¡ÑMÑ•Á•É±½Ü¹É½Ñ…Ñ¥½¸¹à¤€¨5…Ñ ¹µ¥¸ Ä°‘Ð€¨€à¤ì(€€€€€ô•±Í”ì(€€€€€€€À¹±•™ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à€ôÑ¡¥Ì¹ÕÉÉ•¹Ñ]•…Á½¸€ü€´À¸Äà€è€¡5…Ñ ¹Í¥¸¡Ñ¡¥Ì¹‰É•…Ñ¡Q¥µ”€¨€Ä¸Ø¤€¨€À¸ÀÐ¤ì(€€€€€€€À¹É¥¡ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à€ôÑ¡¥Ì¹ÕÉÉ•¹Ñ]•…Á½¸€ü€´À¸Èà€è€¡5…Ñ ¹Í¥¸¡Ñ¡¥Ì¹‰É•…Ñ¡Q¥µ”€¨€Ä¸Ø€¬€Ä¤€¨€À¸ÀÐ¤ì(€€€€€€€À¹±•™Ñ±‰½Ü¹É½Ñ…Ñ¥½¸¹à€¨ô€À¸àì(€€€€€€€À¹É¥¡ÑMÑÁ•É±½Ü¹É½Ñ…Ñ¥½¸¹à€ôÑ¡¥Ì¹ÕÉÉ•¹Ñ]•…Á½¸€ü€À¸ÄÈ€è€Àì(€€€€€ô(€€€€€À¹ÕÁÁ•É	½‘ä¹Á½Í¥Ñ¥½¸¹ä€ô€À¸äÔ€¬5…Ñ ¹Í¥¸¡Ñ¡¥Ì¹‰É•…Ñ¡Q¥µ”€¨€Ä¸Ø¤€¨€À¸ÀÄÈì(€€€€€À¹‰½‘åI½½Ð¹Á½Í¥Ñ¥½¸¹ä€¨ô€À¸àì(€€€€€À¹‰½‘åI½½Ð¹É½Ñ…Ñ¥½¸¹è€¨ô€À¸àÔì(€€€€€Ñ¡¥Ì¹Ý…±­A¡…Í”€ô€Àì(€€€ô((€€€€¼¼É•½¥°(€€€€¥˜€¡Ñ¡¥Ì¹É•½¥±Q¥µ•È€ø€À¤ì(€€€€€Ñ¡¥Ì¹É•½¥±Q¥µ•È€ô5…Ñ ¹µ…à À°Ñ¡¥Ì¹É•½¥±Q¥µ•È€´‘Ð¤ì(€€€€€½¹ÍÐ¬€ôÑ¡¥Ì¹É•½¥±Q¥µ•È€¼€À¸ÄØì(€€€€€À¹É¥¡ÑM¡½Õ±‘•È¹É½Ñ…Ñ¥½¸¹à€´ô€À¸ÐÔ€¨¬ì(€€€€€À¹É¥¡ÑMÑ•Á•É±½Ü¹É½Ñ…Ñ¥½¸¹à€´ô€À¸È€¨¬ì(€€€€€À¹ÕÁÁ•É	½‘ä¹É½Ñ…Ñ¥½¸¹à€ô€´À¸Àà€¨¬ì(€€€ô•±Í”ì(€€€€€À¹ÕÁÁ•É	½‘ä¹É½Ñ…Ñ¥½¸¹à€¨ô€À¸àì(€€€ô((€€€€¼¼¡¥ÐÉ•…Ñ¥½¸(€€€¥˜€¡Ñ¡¥Ì¹¡¥ÑQ¥µ•È€ø€À¤ì(€€€€€Ñ¡¥Ì¹¡¥ÑQ¥µ•È€ô5…Ñ ¹µ…à À°Ñ¡¥Ì¹¡¥ÑQ¥µ•È€´‘Ð¤ì(€€€€€½¹ÍÐ¬€ôÑ¡¥Ì¹¡¥ÑQ¥µ•È€¼€À¸Èàì(€€€€€À¹‰½‘åI½½Ð¹É½Ñ…Ñ¥½¸¹à€ôÑ¡¥Ì¹¡¥Ñ¥È¹è€¨€À¸ÈÔ€¨¬ì(€€€€€À¹‰½‘åI½½Ð¹É½Ñ…Ñ¥½¸¹è€ô€´Ñ¡¥Ì¹¡¥Ñ¥È¹à€¨€À¸ÈÔ€¨¬ì(€€€€€À¹ÕÁÁ•É	½‘ä¹Á½Í¥Ñ¥½¸¹è€ô€´À¸ÀØ€¨¬ì(€€€ô•±Í”ì(€€€€€À¹‰½‘åI½½Ð¹É½Ñ…Ñ¥½¸¹à€¨ô€À¸àì(€€€€€À¹ÕÁÁ•É	½‘ä¹Á½Í¥Ñ¥½¸¹è€¨ô€À¸àì(€€€ô((€€€¥˜€¡Ñ¡¥Ì¹ÍÑÕ¹¹•¤ì(€€€€€À¹‰½‘åI½½Ð¹É½Ñ…Ñ¥½¸¹è€ô5…Ñ ¹Í¥¸¡Á•É™½Éµ…¹”¹¹½Ü ¤€¨€À¸ÀÈÔ¤€¨€À¸Äàì(€€€€€À¹¡•…‘A¥Ù½Ð¹É½Ñ…Ñ¥½¸¹è€ô5…Ñ ¹Í¥¸¡Á•É™½Éµ…¹”¹¹½Ü ¤€¨€À¸ÀÌ¤€¨€À¸ÄÈì(€€€ô•±Í”ì(€€€€€À¹¡•…‘A¥Ù½Ð¹É½Ñ…Ñ¥½¸¹è€¨ô€À¸àÔì(€€€ô(€ô((€¡•…‘]½É±‘A½Ì ¤èìàè¹Õµ‰•Èìäè¹Õµ‰•Èìèè¹Õµ‰•Èôì(€€€½¹ÍÐÜ€ôÑ¡¥Ì¹Á…ÉÑÌ¹•…¹•Ñ‰Í½±ÕÑ•A½Í¥Ñ¥½¸ ¤ì(€€€É•ÑÕÉ¸ìàèÜ¹à°äèÜ¹ä°èèÜ¹èôì(€ô((€µÕéé±•]½É±‘A½Ì ¤èìàè¹Õµ‰•Èìäè¹Õµ‰•Èìèè¹Õµ‰•Èôì(€€€½¹ÍÐ„€ôÑ¡¥Ì¹Á…ÉÑÌ¹Ý•…Á½¹¹¡½È¹•Ñ‰Í½±ÕÑ•A½Í¥Ñ¥½¸ ¤ì(€€€É•ÑÕÉ¸ìàè„¹à°äè„¹ä°èè„¹èôì(€ô((€‘¥ÍÁ½Í” ¤èÙ½¥ì(€€€Ñ¡¥Ì¹Á…ÉÑÌ¹•…¹‘¥ÍÁ½Í” ¤ì(€€€¥˜€¡Ñ¡¥Ì¹¹…µ•Á±…Ñ•Q•à¤Ñ¡¥Ì¹¹…µ•Á±…Ñ•Q•à¹‘¥ÍÁ½Í” ¤ì(€€€ô)ô(
+      if (aim) {
+        p.leftShoulder.rotation.x += (-0.45 - p.leftShoulder.rotation.x) * Math.min(1, dt * 8);
+        p.rightShoulder.rotation.x += (-0.6 - p.rightShoulder.rotation.x) * Math.min(1, dt * 8);
+        p.leftElbow.rotation.x += (0.2 - p.leftElbow.rotation.x) * Math.min(1, dt * 8);
+        p.rightElbow.rotation.x += (0.3 - p.rightElbow.rotation.x) * Math.min(1, dt * 8);
+      } else {
+        p.leftShoulder.rotation.x = this.currentWeapon ? -0.18 : (Math.sin(this.breathTime * 1.6) * 0.04);
+        p.rightShoulder.rotation.x = this.currentWeapon ? -0.28 : (Math.sin(this.breathTime * 1.6 + 1) * 0.04);
+        p.leftElbow.rotation.x *= 0.8;
+        p.rightElbow.rotation.x = this.currentWeapon ? 0.12 : 0;
+      }
+      p.upperBody.position.y = 0.95 + Math.sin(this.breathTime * 1.6) * 0.012;
+      p.bodyRoot.position.y *= 0.8;
+      p.bodyRoot.rotation.z *= 0.85;
+      this.walkPhase = 0;
+    }
+
+    // recoil
+    if (this.recoilTimer > 0) {
+      this.recoilTimer = Math.max(0, this.recoilTimer - dt);
+      const k = this.recoilTimer / 0.16;
+      p.rightShoulder.rotation.x -= 0.45 * k;
+      p.rightElbow.rotation.x -= 0.2 * k;
+      p.upperBody.rotation.x = -0.08 * k;
+    } else {
+      p.upperBody.rotation.x *= 0.8;
+    }
+
+    // hit reaction
+    if (this.hitTimer > 0) {
+      this.hitTimer = Math.max(0, this.hitTimer - dt);
+      const k = this.hitTimer / 0.28;
+      p.bodyRoot.rotation.x = this.hitDir.z * 0.25 * k;
+      p.bodyRoot.rotation.z = -this.hitDir.x * 0.25 * k;
+      p.upperBody.position.z = -0.06 * k;
+    } else {
+      p.bodyRoot.rotation.x *= 0.8;
+      p.upperBody.position.z *= 0.8;
+    }
+
+    if (this.stunned) {
+      p.bodyRoot.rotation.z = Math.sin(performance.now() * 0.025) * 0.18;
+      p.headPivot.rotation.z = Math.sin(performance.now() * 0.03) * 0.12;
+    } else {
+      p.headPivot.rotation.z *= 0.85;
+    }
+  }
+
+  headWorldPos(): { x: number; y: number; z: number } {
+    const w = this.parts.head.getAbsolutePosition();
+    return { x: w.x, y: w.y, z: w.z };
+  }
+
+  muzzleWorldPos(): { x: number; y: number; z: number } {
+    const a = this.parts.weaponAnchor.getAbsolutePosition();
+    return { x: a.x, y: a.y, z: a.z };
+  }
+
+  dispose(): void {
+    this.parts.root.dispose();
+    if (this.nameplateTex) this.nameplateTex.dispose();
+  }
+}

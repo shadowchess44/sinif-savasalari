@@ -13,13 +13,19 @@ export class BotController {
     const allies = allActors.filter((a) => a.alive && a.team === bot.team);
     if (enemies.length === 0) return;
 
+    // during first 10s avoid targeting the human player
+    let candidateEnemies = enemies;
+    if (bot.botAliveTime < 10) {
+      const nonPlayer = enemies.filter((e) => e.id !== "player");
+      if (nonPlayer.length > 0) candidateEnemies = nonPlayer;
+    }
     // pick target: nearest with LOS else nearest
-    let target = bot.botTargetId ? enemies.find((e) => e.id === bot.botTargetId) : null;
+    let target = bot.botTargetId ? candidateEnemies.find((e) => e.id === bot.botTargetId) : null;
     if (!target || !target.alive) target = null;
     if (!target) {
       // nearest
       let best = Infinity;
-      for (const e of enemies) {
+      for (const e of candidateEnemies) {
         const d = Math.hypot(e.pos.x - bot.pos.x, e.pos.z - bot.pos.z);
         if (d < best) { best = d; target = e; }
       }
@@ -147,10 +153,14 @@ export class BotController {
     const botAliveTime = bot.botAliveTime;
     if (botAliveTime >= 2.0 && hasLOS && dist < (weapon === "kalem" ? 2.8 : (weapon === "cetvel" ? 16 : (weapon === "silgi" ? 35 : 0)))) {
       if (weapon !== "pecete" && weapon !== "deneme") {
-        // only fire ~5-10% of the time for reduced accuracy
-        const fireProb = weapon === "kalem" ? 0.06 : 0.09;
-        if (Math.random() < fireProb) {
-          bot.wantFire = true;
+        // don't shoot the human player during the first 10s
+        const targetIsPlayer = target.id === "player";
+        if (!(targetIsPlayer && bot.botAliveTime < 10)) {
+          // only fire ~5-10% of the time for reduced accuracy
+          const fireProb = weapon === "kalem" ? 0.06 : 0.09;
+          if (Math.random() < fireProb) {
+            bot.wantFire = true;
+          }
         }
       }
     }

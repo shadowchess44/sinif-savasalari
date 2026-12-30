@@ -20,7 +20,7 @@ import { TouchControls } from "../ui/TouchControls";
 import { AudioManager } from "../audio/AudioManager";
 import { SettingsUI } from "../ui/SettingsUI";
 import { MeshFactory } from "../render/MeshFactory";
-import type { GameMode, QualityLevel } from "../models/types";
+import type { GameMode, QualityLevel, QualitySettings } from "../models/types";
 
 export class Game {
   canvas: HTMLCanvasElement;
@@ -221,6 +221,7 @@ export class Game {
     this.prepUI.hide();
     document.querySelectorAll(".result-root").forEach((e) => e.remove());
 
+    this.applyQuality(this.qualityLevel);
     this.phase = "playing";
     this.prepUI.hide();
     this.hud.show();
@@ -334,7 +335,9 @@ export class Game {
       if (p.kind === "locker" || p.kind === "cabinet") {
         const body = mf.box(p.kind + "_body_" + p.x + "_" + p.z, p.w, p.h, p.d, p.x, p.h/2, p.z, kind);
         mats.applyScale(body.material as any, 1, 1);
+        // door split line
         const line = mf.box(p.kind + "_line_" + p.x + "_" + p.z, 0.02, p.h * 0.95, p.d + 0.01, p.x, p.h/2, p.z, "metal");
+        // handle
         const handle = mf.cyl(p.kind + "_handle_" + p.x + "_" + p.z, 0.12, 0.04, p.x + p.w*0.3, p.h*0.5, p.z + p.d/2 + 0.04, "metal");
         handle.rotation.x = Math.PI/2;
         this.sceneMgr.receiveShadows(body);
@@ -344,6 +347,7 @@ export class Game {
       if (p.kind === "bookcase") {
         const body = mf.box("bookcase_body_" + p.x + "_" + p.z, p.w, p.h, p.d, p.x, p.h/2, p.z, kind);
         mats.applyScale(body.material as any, p.w/2, p.d/2);
+        // shelves
         for (let s = 1; s <= 3; s++) {
           const shelf = mf.box("bookcase_shelf_" + p.x + "_" + p.z + "_" + s, p.w * 0.95, 0.04, p.d * 0.9, p.x, (p.h/4)*s, p.z, "wood");
           mats.applyScale(shelf.material as any, 2, 1);
@@ -354,6 +358,7 @@ export class Game {
       }
       const y = p.h / 2;
       const m = mf.box(p.kind + "_" + p.x + "_" + p.z, p.w, p.h, p.d, p.x, y, p.z, kind);
+      if (kind === "poster" || kind === "clock") { /* frame handled earlier? no */ }
       this.sceneMgr.receiveShadows(m);
       if (p.kind !== "poster" && p.kind !== "clock" && p.kind !== "window" && p.kind !== "light") {
         this.sceneMgr.addShadowCaster(m);
@@ -374,11 +379,21 @@ export class Game {
     ring.material = mat;
     (ring as any)._baseR = this.safeZone.radius;
     this.safeZoneRing = ring;
+    // second inner ring (target) when shrinking omitted
   }
 
+  private frameCounter = 0;
+  effectiveQualitySettings(): QualitySettings {
+    const qs = settingsFor(this.qualityLevel);
+    if (this.qualityLevel === "low" && this.mode === "3v3") {
+      qs.hardwareScalingLevel = 3.0;
+      qs.particles = "min";
+    }
+    return qs;
+  }
   applyQuality(q: QualityLevel): void {
     this.qualityLevel = q;
-    const qs = settingsFor(q);
+    const qs = this.effectiveQualitySettings();
     saveQuality(q);
     this.sceneMgr.applyQuality(qs);
     this.effects.setQuality(qs);
@@ -394,18 +409,22 @@ export class Game {
       this.prepLeft -= dt;
       this.prepUI.setTimer(this.prepLeft);
       if (this.prepLeft <= 0) {
+        // auto begin with default loadout
         this.beginMatch({ weapons: ["silgi", "kalem"] as import("../combat/Inventory").WeaponId[], bombs: 2 });
       }
       this.input.endFrame();
       return;
     }
+    // playing
     this.matchTime += dt;
+    // safe zone starts after 12s
     if (!this.zoneStarted && this.matchTime > 12) {
       this.zoneStarted = true;
       this.audio.play("zone");
     }
     if (this.zoneStarted) {
       this.safeZone.update(dt);
+      // update ring only when radius changed (avoid per-frame rebuild)
       if (this.safeZoneRing) {
         const baseR = (this.safeZoneRing as any)._baseR || 1;
         const target = this.safeZone.radius / baseR;
@@ -421,11 +440,19 @@ export class Game {
       slipZones: this.projectiles.slipZones(),
     };
 
+    this.frameCounter++;
+    // controllers
     for (const a of this.actors) {
       if (!a.alive) continue;
       if (a.isBot) {
         this.botCtrl.update(dt, a, this.actors, ctx as any);
+        // animate distant bots only every 2 frames
+        const d = Math.hypot(a.pos.x - this.player.pos.x, a.pos.z - this.player.pos.z);
+        if (d > 15 && (this.frameCounter % 2 === 1)) {
+          a.skipAnimate = true;
+        }
       }
+      // bomb throw
       if (a.wantBomb && a.inv.bombs > 0) {
         const aim = a.isBot ? { origin: a.aimOrigin, dir: a.aimDir } : this.camera.getAim();
         this.projectiles.throwBomb(a.id, aim.origin, aim.dir);
@@ -436,6 +463,7 @@ export class Game {
       a.step(dt, ctx as any, this.input, a === this.player ? this.camera : null);
     }
 
+    // firing
     for (const a of this.actors) {
       if (!a.alive) continue;
       if (!a.wantFire) continue;
@@ -449,10 +477,12 @@ export class Game {
       const res = this.weapons.fire(a, this.actors, ctx as any, aimOrigin, aimDir, (from: any, to: any, color: string) => {
         this.effects.tracer(new Vector3(from.x, from.y, from.z), new Vector3(to.x, to.y, to.z), color);
       });
+      // melee slash effect
       const wid = a.inv.current;
       if (wid === "kalem" && res.length > 0) {
         this.effects.slash(new Vector3(a.pos.x, a.pos.y, a.pos.z), a.yaw, "#f6d34a");
       }
+      // hitmarker + kill feed for player shots
       for (const r of res) {
         if (r.hit && a === this.player) {
           this.hud.hitmarker();
@@ -476,8 +506,10 @@ export class Game {
       a.wantFire = false;
     }
 
+    // projectiles
     this.projectiles.update(dt);
 
+    // slip splash for player if on slip
     const slipZones = ctx.slipZones;
     const onSlip = slipZones.some((z) => {
       const dx = this.player.pos.x - z.x, dz = this.player.pos.z - z.z;
@@ -487,33 +519,43 @@ export class Game {
       if (Math.random() < 0.05) this.effects.slipSplash(new Vector3(this.player.pos.x, 0.1, this.player.pos.z));
     }
 
+
+    // bot deaths → kill feed already handled; also bots may kill bots
     for (const a of this.actors) {
       if (!a.alive && a.lastAttackerId && !(a as any)._deathReported) {
         (a as any)._deathReported = true;
         const attacker = this.actors.find((x) => x.id === a.lastAttackerId);
         if (attacker && attacker !== this.player && a !== this.player) {
+          // optional: feed only if player team involved
         }
       }
     }
 
+    // footstep sound
     if (this.player.alive && (Math.abs(this.player.moveInput.x) + Math.abs(this.player.moveInput.z)) > 0.1) {
       this.audio.play("step");
     }
+    // mouse look
     this.camera.addLook(this.input.mouseDX, this.input.mouseDY, this.sensitivity);
     if (this.input.touchActive) {
       this.camera.addLook(this.input.touch.lookDX, this.input.touch.lookDY, this.sensitivity);
     }
+    // camera update
     this.camera.update(this.player.pos, dt);
+    // fps viewmodel weapon
     this.camera.setViewModelWeapon(this.camera.mode === "fps" ? this.player.inv.current : null);
 
+    // character visuals: weapons/shield/fps hide
     for (const a of this.actors) {
       a.model.setFpsMode(a === this.player && this.camera.mode === "fps");
       a.model.setWeaponVisual(a.inv.current);
       a.model.setShieldVisual(a.shield.active);
     }
 
+    // effects update
     this.effects.update(dt);
 
+    // HUD update
     this.hud.setHp(this.player.hp);
     this.hud.setShield(this.shieldHp());
     this.hud.setSlots(this.player.inv.weapons, this.player.inv.selected, this.player.inv.bombs);
@@ -521,8 +563,10 @@ export class Game {
     const alive1 = this.actors.filter((a) => a.alive && a.team === 1).length;
     const zoneTxt = this.zoneStarted ? `Zil: ${Math.ceil(this.safeZone.radius)}m` : "Zil: 12s";
     this.hud.setTop(`${alive0} - ${alive1} · ${zoneTxt} · ${Math.ceil(this.matchLimit - this.matchTime)}s`);
+    // crosshair spread decay
     this.spread = Math.max(0, this.spread - dt * 2.5);
     this.hud.setSpread(this.spread);
+    // zone edge warning + siren (abartısız), combined with low-HP vignette
     if (this.zoneStarted && this.player.alive) {
       const outside = this.safeZone.isOutside(this.player.pos.x, this.player.pos.z);
       const dx = this.player.pos.x - this.safeZone.center.x;
@@ -544,15 +588,18 @@ export class Game {
         }
       }
     }
+    // fps counter
     if (this.fpsEnabled) {
       const fps = dt > 0 ? 1 / dt : 60;
       this.fpsSmooth += (fps - this.fpsSmooth) * Math.min(1, dt * 4);
       this.hud.setFps(this.fpsSmooth);
     }
 
+    // win check
     if (alive1 === 0) this.endMatch(true);
     else if (alive0 === 0) this.endMatch(false);
     else if (this.matchTime >= this.matchLimit) {
+      // team with more alive / hp
       const hp0 = this.actors.filter((a) => a.team === 0).reduce((s, a) => s + a.hp, 0);
       const hp1 = this.actors.filter((a) => a.team === 1).reduce((s, a) => s + a.hp, 0);
       this.endMatch(hp0 >= hp1);
@@ -565,6 +612,7 @@ export class Game {
   rebuildZoneRing(): void {
     if (!this.safeZoneRing) { this.buildSafeZoneVisual(); return; }
     const r = this.safeZone.radius;
+    // recreate torus with new diameter (scaling a torus changes thickness too; acceptable)
     this.safeZoneRing.scaling.setAll(r / (this.safeZoneRing as any)._baseR);
   }
 
@@ -579,6 +627,7 @@ export class Game {
     const kills = this.player.kills;
     const dmg = Math.round(this.player.damageDealt);
     const time = Math.ceil(this.matchTime);
+    // result UI
     const root = document.createElement("div");
     root.className = "result-root";
     root.innerHTML = `
